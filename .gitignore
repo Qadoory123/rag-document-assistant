@@ -1,0 +1,20 @@
+# Downloaded corpus (fetched by setup script, see data/SOURCES.md)
+data/raw/
+
+# Built index files
+*.pkl
+index/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets and local config
+.env
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/

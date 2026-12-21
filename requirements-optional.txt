@@ -1,0 +1,2 @@
+# Optional dense retrieval (MiniLM). Not needed for the default TF-IDF path.
+sentence-transformers>=2.2

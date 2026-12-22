@@ -4,6 +4,8 @@ Examples:
     python -m src.cli "Why does Alice follow the White Rabbit?"
     python -m src.cli --stats
     python -m src.cli --top-k 3 "Who are the Morlocks?"
+    python -m src.cli --agent "Summarise Frankenstein chapter 5"
+    python -m src.cli --agent "What is 968 / 3?"
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .agent import Agent
 from .engine import DEFAULT_DATA_DIR, RagEngine
 
 
@@ -35,6 +38,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--stats", action="store_true", help="print corpus and index stats, then exit"
+    )
+    parser.add_argument(
+        "--agent",
+        action="store_true",
+        help="run the hand-coded agent loop and print its step log",
     )
     args = parser.parse_args(argv)
 
@@ -63,6 +71,14 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_usage(sys.stderr)
         print("Give a question, or use --stats.", file=sys.stderr)
         return 2
+
+    if args.agent:
+        agent_result = Agent(engine).run(question)
+        print(agent_result.answer)
+        print()
+        print(f"Agent steps ({agent_result.latency_ms:.1f} ms total):")
+        print(agent_result.format_log())
+        return 0
 
     result = engine.ask(question, k=args.top_k)
     print(result.answer.text)

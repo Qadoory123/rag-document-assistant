@@ -16,7 +16,9 @@ from typing import Protocol
 from .index import SearchResult
 
 # Below this cosine score the best chunk is treated as no evidence.
-# Evaluation will measure this threshold properly with out-of-corpus questions.
+# Measured in eval/results.json: in-corpus and out-of-corpus scores overlap
+# too much for a higher threshold to help without refusing real questions,
+# so this stays low. See the evaluation section of the README.
 DEFAULT_MIN_SCORE = 0.05
 MAX_SENTENCES = 3
 

@@ -1,0 +1,1011 @@
+{
+  "summary": {
+    "questions": 38,
+    "in_corpus": 30,
+    "out_of_corpus": 8,
+    "hit_at_k": {
+      "1": 0.6,
+      "3": 0.8,
+      "5": 0.8667,
+      "10": 0.9333
+    },
+    "mrr": 0.7109,
+    "top1_book_accuracy": 1.0,
+    "in_corpus_abstention_rate": 0.0,
+    "out_of_corpus_abstention_rate": 0.0,
+    "answers_with_citation_rate": 1.0,
+    "expected_term_recall": 0.5556,
+    "latency_ms": {
+      "median": 3.49,
+      "p95": 3.72,
+      "max": 4.63
+    },
+    "best_score": {
+      "in_corpus_median": 0.1477,
+      "in_corpus_min": 0.0613,
+      "out_of_corpus_median": 0.0796,
+      "out_of_corpus_max": 0.1143
+    },
+    "current_min_score": 0.05,
+    "by_book": {
+      "Alice's Adventures in Wonderland": {
+        "questions": 10,
+        "hit_at_k": {
+          "1": 0.8,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "mrr": 0.9
+      },
+      "Frankenstein": {
+        "questions": 10,
+        "hit_at_k": {
+          "1": 0.5,
+          "3": 0.8,
+          "5": 0.8,
+          "10": 1.0
+        },
+        "mrr": 0.6544
+      },
+      "The Time Machine": {
+        "questions": 10,
+        "hit_at_k": {
+          "1": 0.5,
+          "3": 0.6,
+          "5": 0.8,
+          "10": 0.8
+        },
+        "mrr": 0.5783
+      }
+    }
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.0,
+      "in_corpus_answered_rate": 1.0,
+      "out_of_corpus_abstention_rate": 0.0
+    },
+    {
+      "threshold": 0.01,
+      "in_corpus_answered_rate": 1.0,
+      "out_of_corpus_abstention_rate": 0.0
+    },
+    {
+      "threshold": 0.02,
+      "in_corpus_answered_rate": 1.0,
+      "out_of_corpus_abstention_rate": 0.0
+    },
+    {
+      "threshold": 0.03,
+      "in_corpus_answered_rate": 1.0,
+      "out_of_corpus_abstention_rate": 0.0
+    },
+    {
+      "threshold": 0.04,
+      "in_corpus_answered_rate": 1.0,
+      "out_of_corpus_abstention_rate": 0.0
+    },
+    {
+      "threshold": 0.05,
+      "in_corpus_answered_rate": 1.0,
+      "out_of_corpus_abstention_rate": 0.0
+    },
+    {
+      "threshold": 0.06,
+      "in_corpus_answered_rate": 1.0,
+      "out_of_corpus_abstention_rate": 0.0
+    },
+    {
+      "threshold": 0.07,
+      "in_corpus_answered_rate": 0.9667,
+      "out_of_corpus_abstention_rate": 0.25
+    },
+    {
+      "threshold": 0.08,
+      "in_corpus_answered_rate": 0.9333,
+      "out_of_corpus_abstention_rate": 0.5
+    },
+    {
+      "threshold": 0.09,
+      "in_corpus_answered_rate": 0.8667,
+      "out_of_corpus_abstention_rate": 0.75
+    },
+    {
+      "threshold": 0.1,
+      "in_corpus_answered_rate": 0.8333,
+      "out_of_corpus_abstention_rate": 0.75
+    },
+    {
+      "threshold": 0.11,
+      "in_corpus_answered_rate": 0.7,
+      "out_of_corpus_abstention_rate": 0.875
+    },
+    {
+      "threshold": 0.12,
+      "in_corpus_answered_rate": 0.6333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.13,
+      "in_corpus_answered_rate": 0.6,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.14,
+      "in_corpus_answered_rate": 0.5333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.15,
+      "in_corpus_answered_rate": 0.5,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.16,
+      "in_corpus_answered_rate": 0.3667,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.17,
+      "in_corpus_answered_rate": 0.3333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.18,
+      "in_corpus_answered_rate": 0.3,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.19,
+      "in_corpus_answered_rate": 0.2333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.2,
+      "in_corpus_answered_rate": 0.2333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.21,
+      "in_corpus_answered_rate": 0.2,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.22,
+      "in_corpus_answered_rate": 0.2,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.23,
+      "in_corpus_answered_rate": 0.1667,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.24,
+      "in_corpus_answered_rate": 0.1333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.25,
+      "in_corpus_answered_rate": 0.0667,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.26,
+      "in_corpus_answered_rate": 0.0333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.27,
+      "in_corpus_answered_rate": 0.0333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.28,
+      "in_corpus_answered_rate": 0.0333,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.29,
+      "in_corpus_answered_rate": 0.0,
+      "out_of_corpus_abstention_rate": 1.0
+    },
+    {
+      "threshold": 0.3,
+      "in_corpus_answered_rate": 0.0,
+      "out_of_corpus_abstention_rate": 1.0
+    }
+  ],
+  "questions": [
+    {
+      "id": "alice-01",
+      "question": "Why does Alice follow the White Rabbit down the rabbit hole?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter I"
+      ],
+      "rank": 1,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:001]",
+      "best_score": 0.2311,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:001]",
+        "Alice's Adventures in Wonderland, Chapter IV, The Rabbit Sends in a Little Bill [alice-s-adventures-in-wonderland:chapter-iv:005]"
+      ],
+      "term_recall": 1.0,
+      "latency_ms": 3.63,
+      "answer": "I shall be late!\u201d (when she thought it over afterwards, it occurred to her that she ought to have wondered at this, but at the time it all seemed quite natural); but when the Rabbit actually _took a watch out of its waistcoat-pocket_, and looked at it, and then hurried on, Alice started to her feet, for it flashed across her mind that she had never before seen a rabbit with either a waistcoat-pocket, or a watch to take out of it, and burning with curiosity, she ran across the field after it, and fortunately was just in time to see it pop down a large rabbit-hole under the hedge. (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:001]) The rabbit-hole went straight on like a tunnel for some way, and then dipped suddenly down, so suddenly that Alice had not a moment to think about stopping herself before she found herself falling down a very deep well. (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:001]) I almost wish I hadn\u2019t gone down that rabbit-hole\u2014and yet\u2014and yet\u2014it\u2019s rather curious, you know, this sort of life! (Alice's Adventures in Wonderland, Chapter IV, The Rabbit Sends in a Little Bill [alice-s-adventures-in-wonderland:chapter-iv:005])"
+    },
+    {
+      "id": "alice-02",
+      "question": "What happens to Alice when she drinks from the bottle labelled Drink Me?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter I"
+      ],
+      "rank": 2,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter IV, The Rabbit Sends in a Little Bill [alice-s-adventures-in-wonderland:chapter-iv:003]",
+      "best_score": 0.1579,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter IV, The Rabbit Sends in a Little Bill [alice-s-adventures-in-wonderland:chapter-iv:003]",
+        "Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:009]",
+        "Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:010]"
+      ],
+      "term_recall": 0.0,
+      "latency_ms": 3.75,
+      "answer": "\u201cI know _something_ interesting is sure to happen,\u201d she said to herself, \u201cwhenever I eat or drink anything; so I\u2019ll just see what this bottle does. (Alice's Adventures in Wonderland, Chapter IV, The Rabbit Sends in a Little Bill [alice-s-adventures-in-wonderland:chapter-iv:003]) There seemed to be no use in waiting by the little door, so she went back to the table, half hoping she might find another key on it, or at any rate a book of rules for shutting people up like telescopes: this time she found a little bottle on it, (\u201cwhich certainly was not here before,\u201d said Alice,) and round the neck of the bottle was a paper label, with the words \u201cDRINK ME,\u201d beautifully printed on it in large letters. (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:009]) bottle was a paper label, with the words \u201cDRINK ME,\u201d beautifully printed on it in large letters. (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:010])"
+    },
+    {
+      "id": "alice-03",
+      "question": "How does Alice end up swimming in a pool of tears with a Mouse?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter II"
+      ],
+      "rank": 1,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:009]",
+      "best_score": 0.1832,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:010]",
+        "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:013]",
+        "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:014]"
+      ],
+      "term_recall": 1.0,
+      "latency_ms": 3.36,
+      "answer": "I am very tired of swimming about here, O Mouse!\u201d (Alice thought this must be the right way of speaking to a mouse: she had never done such a thing before, but she remembered having seen in her brother\u2019s Latin Grammar, \u201cA mouse\u2014of a mouse\u2014to a mouse\u2014a mouse\u2014O mouse!\u201d) The Mouse looked at her rather inquisitively, and seemed to her to wink with one of its little eyes, but it said nothing. (Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:010]) He says it kills all the rats and\u2014oh dear!\u201d cried Alice in a sorrowful tone, \u201cI\u2019m afraid I\u2019ve offended it again!\u201d For the Mouse was swimming away from her as hard as it could go, and making quite a commotion in the pool as it went. (Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:013]) Do come back again, and we won\u2019t talk about cats or dogs either, if you don\u2019t like them!\u201d When the Mouse heard this, it turned round and swam slowly back to her: its face was quite pale (with passion, Alice thought), and it said in a low trembling voice, \u201cLet us get to the shore, and then I\u2019ll tell you my history, and you\u2019ll understand why it is I hate cats and dogs.\u201d It was high time to go, for the pool was getting quite crowded with the birds and animals that had fallen into it: there were a Duck and a Dodo, a Lory and an Eaglet, and several other curious creatures. (Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:014])"
+    },
+    {
+      "id": "alice-04",
+      "question": "Who wins the Caucus-race and what prizes are given?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter III"
+      ],
+      "rank": 1,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter III, A Caucus-Race and a Long Tale [alice-s-adventures-in-wonderland:chapter-iii:003]",
+      "best_score": 0.2043,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter III, A Caucus-Race and a Long Tale [alice-s-adventures-in-wonderland:chapter-iii:003]",
+        "Alice's Adventures in Wonderland, Chapter III, A Caucus-Race and a Long Tale [alice-s-adventures-in-wonderland:chapter-iii:005]"
+      ],
+      "term_recall": 0.5,
+      "latency_ms": 3.68,
+      "answer": "\u201cWhat I was going to say,\u201d said the Dodo in an offended tone, \u201cwas, that the best thing to get us dry would be a Caucus-race.\u201d \u201cWhat _is_ a Caucus-race?\u201d said Alice; not that she wanted much to know, but the Dodo had paused as if it thought that _somebody_ ought to speak, and no one else seemed inclined to say anything. (Alice's Adventures in Wonderland, Chapter III, A Caucus-Race and a Long Tale [alice-s-adventures-in-wonderland:chapter-iii:003]) At last the Dodo said, \u201c_Everybody_ has won, and all must have prizes.\u201d \u201cBut who is to give the prizes?\u201d quite a chorus of voices asked. (Alice's Adventures in Wonderland, Chapter III, A Caucus-Race and a Long Tale [alice-s-adventures-in-wonderland:chapter-iii:005]) \u201cWhy, _she_, of course,\u201d said the Dodo, pointing to Alice with one finger; and the whole party at once crowded round her, calling out in a confused way, \u201cPrizes! (Alice's Adventures in Wonderland, Chapter III, A Caucus-Race and a Long Tale [alice-s-adventures-in-wonderland:chapter-iii:005])"
+    },
+    {
+      "id": "alice-05",
+      "question": "What does the Caterpillar tell Alice about the mushroom and growing taller or shorter?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter V"
+      ],
+      "rank": 1,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter V, Advice from a Caterpillar [alice-s-adventures-in-wonderland:chapter-v:013]",
+      "best_score": 0.1865,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter V, Advice from a Caterpillar [alice-s-adventures-in-wonderland:chapter-v:013]",
+        "Alice's Adventures in Wonderland, Chapter V, Advice from a Caterpillar [alice-s-adventures-in-wonderland:chapter-v:007]",
+        "Alice's Adventures in Wonderland, Chapter V, Advice from a Caterpillar [alice-s-adventures-in-wonderland:chapter-v:006]"
+      ],
+      "term_recall": 1.0,
+      "latency_ms": 3.5,
+      "answer": "After a while she remembered that she still held the pieces of mushroom in her hands, and she set to work very carefully, nibbling first at one and then at the other, and growing sometimes taller and sometimes shorter, until she had succeeded in bringing herself down to her usual height. (Alice's Adventures in Wonderland, Chapter V, Advice from a Caterpillar [alice-s-adventures-in-wonderland:chapter-v:013]) Then it got down off the mushroom, and crawled away in the grass, merely remarking as it went, \u201cOne side will make you grow taller, and the other side will make you grow shorter.\u201d \u201cOne side of _what?_ The other side of _what?_\u201d thought Alice to herself. (Alice's Adventures in Wonderland, Chapter V, Advice from a Caterpillar [alice-s-adventures-in-wonderland:chapter-v:007]) Then it got down off the mushroom, and crawled away in the grass, merely remarking as it went, \u201cOne side will make you grow taller, and the other side will make you grow shorter.\u201d (Alice's Adventures in Wonderland, Chapter V, Advice from a Caterpillar [alice-s-adventures-in-wonderland:chapter-v:006])"
+    },
+    {
+      "id": "alice-06",
+      "question": "What does the Cheshire Cat tell Alice about which way she ought to go?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter VI",
+        "Chapter VIII"
+      ],
+      "rank": 1,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter VI, Pig and Pepper [alice-s-adventures-in-wonderland:chapter-vi:013]",
+      "best_score": 0.2437,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter VI, Pig and Pepper [alice-s-adventures-in-wonderland:chapter-vi:013]",
+        "Alice's Adventures in Wonderland, Chapter VI, Pig and Pepper [alice-s-adventures-in-wonderland:chapter-vi:005]"
+      ],
+      "term_recall": 0.6667,
+      "latency_ms": 3.64,
+      "answer": "\u201cWould you tell me, please, which way I ought to go from here?\u201d \u201cThat depends a good deal on where you want to get to,\u201d said the Cat. (Alice's Adventures in Wonderland, Chapter VI, Pig and Pepper [alice-s-adventures-in-wonderland:chapter-vi:013]) as pigs, and was just saying to herself, \u201cif one only knew the right way to change them\u2014\u201d when she was a little startled by seeing the Cheshire Cat sitting on a bough of a tree a few yards off. (Alice's Adventures in Wonderland, Chapter VI, Pig and Pepper [alice-s-adventures-in-wonderland:chapter-vi:013]) \u201cPlease would you tell me,\u201d said Alice, a little timidly, for she was not quite sure whether it was good manners for her to speak first, \u201cwhy your cat grins like that?\u201d \u201cIt\u2019s a Cheshire cat,\u201d said the Duchess, \u201cand that\u2019s why. (Alice's Adventures in Wonderland, Chapter VI, Pig and Pepper [alice-s-adventures-in-wonderland:chapter-vi:005])"
+    },
+    {
+      "id": "alice-07",
+      "question": "What riddle does the Hatter ask Alice at the mad tea-party?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter VII"
+      ],
+      "rank": 1,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter VII, A Mad Tea-Party [alice-s-adventures-in-wonderland:chapter-vii:014]",
+      "best_score": 0.1414,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter VII, A Mad Tea-Party [alice-s-adventures-in-wonderland:chapter-vii:014]",
+        "Alice's Adventures in Wonderland, Chapter VII, A Mad Tea-Party [alice-s-adventures-in-wonderland:chapter-vii:005]",
+        "Alice's Adventures in Wonderland, Chapter VII, A Mad Tea-Party [alice-s-adventures-in-wonderland:chapter-vii:008]"
+      ],
+      "term_recall": 0.0,
+      "latency_ms": 3.68,
+      "answer": "shriek, and went on: \u201c\u2014that begins with an M, such as mouse-traps, and the moon, and memory, and muchness\u2014you know you say things are \u201cmuch of a muchness\u201d\u2014did you ever see such a thing as a drawing of a muchness?\u201d \u201cReally, now you ask me,\u201d said Alice, very much confused, \u201cI don\u2019t think\u2014\u201d \u201cThen you shouldn\u2019t talk,\u201d said the Hatter. (Alice's Adventures in Wonderland, Chapter VII, A Mad Tea-Party [alice-s-adventures-in-wonderland:chapter-vii:014]) The Dormouse shook its head impatiently, and said, without opening its eyes, \u201cOf course, of course; just what I was going to remark myself.\u201d \u201cHave you guessed the riddle yet?\u201d the Hatter said, turning to Alice again. (Alice's Adventures in Wonderland, Chapter VII, A Mad Tea-Party [alice-s-adventures-in-wonderland:chapter-vii:005]) \u201cYes, that\u2019s it,\u201d said the Hatter with a sigh: \u201cit\u2019s always tea-time, and we\u2019ve no time to wash the things between whiles.\u201d \u201cThen you keep moving round, I suppose?\u201d said Alice. (Alice's Adventures in Wonderland, Chapter VII, A Mad Tea-Party [alice-s-adventures-in-wonderland:chapter-vii:008])"
+    },
+    {
+      "id": "alice-08",
+      "question": "How is croquet played on the Queen's croquet ground with flamingos and hedgehogs?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter VIII"
+      ],
+      "rank": 2,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter IX, The Mock Turtle\u2019s Story [alice-s-adventures-in-wonderland:chapter-ix:006]",
+      "best_score": 0.1541,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter IX, The Mock Turtle\u2019s Story [alice-s-adventures-in-wonderland:chapter-ix:006]",
+        "Alice's Adventures in Wonderland, Chapter VIII, The Queen\u2019s Croquet-Ground [alice-s-adventures-in-wonderland:chapter-viii:008]",
+        "Alice's Adventures in Wonderland, Chapter VIII, The Queen\u2019s Croquet-Ground [alice-s-adventures-in-wonderland:chapter-viii:009]"
+      ],
+      "term_recall": 1.0,
+      "latency_ms": 3.33,
+      "answer": "\u201cLet\u2019s go on with the game,\u201d the Queen said to Alice; and Alice was too much frightened to say a word, but slowly followed her back to the croquet-ground. (Alice's Adventures in Wonderland, Chapter IX, The Mock Turtle\u2019s Story [alice-s-adventures-in-wonderland:chapter-ix:006]) Alice thought she had never seen such a curious croquet-ground in her life; it was all ridges and furrows; the balls were live hedgehogs, the mallets live flamingoes, and the soldiers had to double themselves up and to stand on their hands and feet, to make the arches. (Alice's Adventures in Wonderland, Chapter VIII, The Queen\u2019s Croquet-Ground [alice-s-adventures-in-wonderland:chapter-viii:008]) The players all played at once without waiting for turns, quarrelling all the while, and fighting for the hedgehogs; and in a very short time the Queen was in a furious passion, and went stamping about, and shouting \u201cOff with his head!\u201d or \u201cOff with her head!\u201d about once in a minute. (Alice's Adventures in Wonderland, Chapter VIII, The Queen\u2019s Croquet-Ground [alice-s-adventures-in-wonderland:chapter-viii:009])"
+    },
+    {
+      "id": "alice-09",
+      "question": "What is the Lobster Quadrille dance that the Mock Turtle and Gryphon describe?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter X"
+      ],
+      "rank": 1,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter X, The Lobster Quadrille [alice-s-adventures-in-wonderland:chapter-x:000]",
+      "best_score": 0.2822,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter X, The Lobster Quadrille [alice-s-adventures-in-wonderland:chapter-x:000]",
+        "Alice's Adventures in Wonderland, Chapter X, The Lobster Quadrille [alice-s-adventures-in-wonderland:chapter-x:012]"
+      ],
+      "term_recall": 1.0,
+      "latency_ms": 3.61,
+      "answer": "At last the Mock Turtle recovered his voice, and, with tears running down his cheeks, he went on again:\u2014 \u201cYou may not have lived much under the sea\u2014\u201d (\u201cI haven\u2019t,\u201d said Alice)\u2014\u201cand perhaps you were never even introduced to a lobster\u2014\u201d (Alice began to say \u201cI once tasted\u2014\u201d but checked herself hastily, and said \u201cNo, never\u201d) \u201c\u2014so you can have no idea what a delightful thing a Lobster Quadrille is!\u201d \u201cNo, indeed,\u201d said Alice. (Alice's Adventures in Wonderland, Chapter X, The Lobster Quadrille [alice-s-adventures-in-wonderland:chapter-x:000]) \u201cWhat sort of a dance is it?\u201d \u201cWhy,\u201d said the Gryphon, \u201cyou first form into a line along the sea-shore\u2014\u201d \u201cTwo lines!\u201d cried the Mock Turtle. (Alice's Adventures in Wonderland, Chapter X, The Lobster Quadrille [alice-s-adventures-in-wonderland:chapter-x:000]) \u201cShall we try another figure of the Lobster Quadrille?\u201d the Gryphon went on. (Alice's Adventures in Wonderland, Chapter X, The Lobster Quadrille [alice-s-adventures-in-wonderland:chapter-x:012])"
+    },
+    {
+      "id": "alice-10",
+      "question": "Who is accused of stealing the Queen's tarts at the trial?",
+      "book": "Alice's Adventures in Wonderland",
+      "expected_chapters": [
+        "Chapter XI",
+        "Chapter XII"
+      ],
+      "rank": 1,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter XII, Alice\u2019s Evidence [alice-s-adventures-in-wonderland:chapter-xii:009]",
+      "best_score": 0.1166,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter XII, Alice\u2019s Evidence [alice-s-adventures-in-wonderland:chapter-xii:009]",
+        "Alice's Adventures in Wonderland, Chapter XI, Who Stole the Tarts? [alice-s-adventures-in-wonderland:chapter-xi:000]"
+      ],
+      "term_recall": 0.5,
+      "latency_ms": 3.72,
+      "answer": "the jury, of course\u2014\u2018_I gave her one, they gave him two_\u2014\u2019 why, that must be what he did with the tarts, you know\u2014\u201d \u201cBut, it goes on \u2018_they all returned from him to you_,\u2019\u201d said Alice. (Alice's Adventures in Wonderland, Chapter XII, Alice\u2019s Evidence [alice-s-adventures-in-wonderland:chapter-xii:009]) \u201cWhy, there they are!\u201d said the King triumphantly, pointing to the tarts on the table. (Alice's Adventures in Wonderland, Chapter XII, Alice\u2019s Evidence [alice-s-adventures-in-wonderland:chapter-xii:009]) In the very middle of the court was a table, with a large dish of tarts upon it: they looked so good, that it made Alice quite hungry to look at them\u2014\u201cI wish they\u2019d get the trial done,\u201d she thought, \u201cand hand round the refreshments!\u201d But there seemed to be no chance of this, so she began looking at everything about her, to pass away the time. (Alice's Adventures in Wonderland, Chapter XI, Who Stole the Tarts? [alice-s-adventures-in-wonderland:chapter-xi:000])"
+    },
+    {
+      "id": "time-01",
+      "question": "What does the Time Traveller say about time as a fourth dimension?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter I"
+      ],
+      "rank": 1,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:003]",
+      "best_score": 0.2542,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:003]",
+        "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:006]"
+      ],
+      "term_recall": 1.0,
+      "latency_ms": 3.66,
+      "answer": "You have all heard what they have to say about this Fourth Dimension?\u201d \u201c_I_ have not,\u201d said the Provincial Mayor. (The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:003]) \u201cReally this is what is meant by the Fourth Dimension, though some people who talk about the Fourth Dimension do not know they mean it. (The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:003]) But certainly it traced such a line, and that line, therefore, we must conclude, was along the Time-Dimension.\u201d \u201cBut,\u201d said the Medical Man, staring hard at a coal in the fire, \u201cif Time is really only a fourth dimension of Space, why is it, and why has it always been, regarded as something different? (The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:006])"
+    },
+    {
+      "id": "time-02",
+      "question": "What does the model Time Machine look like and what happens when the lever is pressed?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter I",
+        "Chapter II"
+      ],
+      "rank": 1,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:002]",
+      "best_score": 0.1703,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:002]",
+        "The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:003]",
+        "The Time Machine, Chapter XVI, After the Story [the-time-machine:chapter-xvi:003]"
+      ],
+      "term_recall": 0.6667,
+      "latency_ms": 3.58,
+      "answer": "Then, when we had all imitated the action of the Medical Man, he said: \u201cNow I want you clearly to understand that this lever, being pressed over, sends the machine gliding into the future, and this other reverses the motion. (The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:002]) So that it was the Psychologist himself who sent forth the model Time Machine on its interminable voyage. (The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:003]) Did I ever make a Time Machine, or a model of a Time Machine? (The Time Machine, Chapter XVI, After the Story [the-time-machine:chapter-xvi:003])"
+    },
+    {
+      "id": "time-03",
+      "question": "To what future year does the Time Traveller journey?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter IV",
+        "Chapter V"
+      ],
+      "rank": null,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:002]",
+      "best_score": 0.1329,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:005]",
+        "The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:002]"
+      ],
+      "term_recall": 0.0,
+      "latency_ms": 3.65,
+      "answer": "Then he turned, lighting his pipe, to look at the Psychologist\u2019s face. (The Psychologist, to show that he was not unhinged, helped himself to a cigar and tried to light it uncut.) \u201cWhat is more, I have a big machine nearly finished in there\u201d\u2014he indicated the laboratory\u2014\u201cand when that is put together I mean to have a journey on my own account.\u201d \u201cYou mean to say that that machine has travelled into the future?\u201d said Filby. (The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:005]) \u201cBecause I presume that it has not moved in space, and if it travelled into the future it would still be here all this time, since it must have travelled through this time.\u201d \u201cBut,\u201d said I, \u201cIf it travelled into the past it would have been visible when we came first into this room; and last Thursday when we were here; and the Thursday before that; and so forth!\u201d (The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:005]) It will vanish, pass into future Time, and disappear. (The Time Machine, Chapter II, The Machine [the-time-machine:chapter-ii:002])"
+    },
+    {
+      "id": "time-04",
+      "question": "What are the Eloi like and how do they live in the Golden Age?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter V",
+        "Chapter VI"
+      ],
+      "rank": null,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:029]",
+      "best_score": 0.1336,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:029]",
+        "The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:003]",
+        "The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:014]"
+      ],
+      "term_recall": 0.0,
+      "latency_ms": 3.36,
+      "answer": "They were the only tears, except my own, I ever saw in that Golden Age. (The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:029]) Then, think how narrow the gap between a negro and a white man of our own times, and how wide the interval between myself and these of the Golden Age! (The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:003]) \u201cI think I have said how much hotter than our own was the weather of this Golden Age. (The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:014])"
+    },
+    {
+      "id": "time-05",
+      "question": "Who are the Morlocks and where do they live underground?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter VIII",
+        "Chapter IX"
+      ],
+      "rank": 1,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:024]",
+      "best_score": 0.1018,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:024]",
+        "The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:022]"
+      ],
+      "term_recall": 0.5,
+      "latency_ms": 3.48,
+      "answer": "There is a tendency to utilise underground space for the less ornamental purposes of civilisation; there is the Metropolitan Railway in London, for instance, there are new electric railways, there are subways, there are underground workrooms and restaurants, and they increase and multiply. (The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:024]) I mean that it had gone deeper and deeper into larger and ever larger underground factories, spending a still-increasing amount of its time therein, till, in the end\u2014! (The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:024]) There were three circumstances in particular which made me think that its rare emergence above ground was the outcome of a long-continued underground habit. (The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:022])"
+    },
+    {
+      "id": "time-06",
+      "question": "How does the Time Traveller rescue Weena from drowning?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter VIII"
+      ],
+      "rank": 3,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:002]",
+      "best_score": 0.1184,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:006]"
+      ],
+      "term_recall": 0.0,
+      "latency_ms": 3.55,
+      "answer": "It will give you an idea, therefore, of the strange deficiency in these creatures, when I tell you that none made the slightest attempt to rescue the weakly crying little thing which was drowning before their eyes. (The Time Machine, Chapter VIII, Explanation [the-time-machine:chapter-viii:006])"
+    },
+    {
+      "id": "time-07",
+      "question": "What does the Time Traveller find in the Palace of Green Porcelain?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter XI"
+      ],
+      "rank": 1,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter XI, The Palace of Green Porcelain [the-time-machine:chapter-xi:000]",
+      "best_score": 0.162,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter XI, The Palace of Green Porcelain [the-time-machine:chapter-xi:000]",
+        "The Time Machine, Chapter IX, The Morlocks [the-time-machine:chapter-ix:002]",
+        "The Time Machine, Chapter X, When Night Came [the-time-machine:chapter-x:006]"
+      ],
+      "term_recall": 0.3333,
+      "latency_ms": 3.34,
+      "answer": "\u201cI found the Palace of Green Porcelain, when we approached it about noon, deserted and falling into ruin. (The Time Machine, Chapter XI, The Palace of Green Porcelain [the-time-machine:chapter-xi:000]) But next morning I perceived clearly enough that my curiosity regarding the Palace of Green Porcelain was a piece of self-deception, to enable me to shirk, by another day, an experience I dreaded. (The Time Machine, Chapter IX, The Morlocks [the-time-machine:chapter-ix:002]) But I pointed out the distant pinnacles of the Palace of Green Porcelain to her, and contrived to make her understand that we were seeking a refuge there from her Fear. (The Time Machine, Chapter X, When Night Came [the-time-machine:chapter-x:006])"
+    },
+    {
+      "id": "time-08",
+      "question": "How do the Morlocks trap the Time Traveller at the White Sphinx?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter XIII"
+      ],
+      "rank": 1,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter XIII, The Trap of the White Sphinx [the-time-machine:chapter-xiii:004]",
+      "best_score": 0.1589,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter XIII, The Trap of the White Sphinx [the-time-machine:chapter-xiii:004]",
+        "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:009]"
+      ],
+      "term_recall": 1.0,
+      "latency_ms": 3.58,
+      "answer": "I now felt safe against being caught napping by the Morlocks, and, stretching myself, I came on down the hill towards the White Sphinx. (The Time Machine, Chapter XIII, The Trap of the White Sphinx [the-time-machine:chapter-xiii:004]) So here, after all my elaborate preparations for the siege of the White Sphinx, was a meek surrender. (The Time Machine, Chapter XIII, The Trap of the White Sphinx [the-time-machine:chapter-xiii:004]) \u201cYou can show black is white by argument,\u201d said Filby, \u201cbut you will never convince me.\u201d \u201cPossibly not,\u201d said the Time Traveller. (The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:009])"
+    },
+    {
+      "id": "time-09",
+      "question": "What does the Time Traveller see in the further vision of a dying Earth with giant crabs?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter XIV"
+      ],
+      "rank": 4,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:002]",
+      "best_score": 0.1021,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:002]",
+        "The Time Machine, Chapter XIV, The Further Vision [the-time-machine:chapter-xiv:008]"
+      ],
+      "term_recall": 0.5,
+      "latency_ms": 3.6,
+      "answer": "\u201cClearly,\u201d the Time Traveller proceeded, \u201cany real body must have extension in _four_ directions: it must have Length, Breadth, Thickness, and\u2014Duration. (The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:002]) There is, however, a tendency to draw an unreal distinction between the former three dimensions and the latter, because it happens that our consciousness moves intermittently in one direction along the latter from the beginning to the end of our lives.\u201d \u201cThat,\u201d said a very young man, making spasmodic efforts to relight his cigar over the lamp; \u201cthat . . . very clear indeed.\u201d \u201cNow, it is very remarkable that this is so extensively overlooked,\u201d continued the Time Traveller, with a slight accession of cheerfulness. (The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:002]) Then I stopped once more, for the crawling multitude of crabs had disappeared, and the red beach, save for its livid green liverworts and lichens, seemed lifeless. (The Time Machine, Chapter XIV, The Further Vision [the-time-machine:chapter-xiv:008])"
+    },
+    {
+      "id": "time-10",
+      "question": "What happens to the Time Traveller at the end of the story?",
+      "book": "The Time Machine",
+      "expected_chapters": [
+        "Chapter XVI",
+        "Epilogue"
+      ],
+      "rank": 5,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter III, The Time Traveller Returns [the-time-machine:chapter-iii:010]",
+      "best_score": 0.1248,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter III, The Time Traveller Returns [the-time-machine:chapter-iii:010]",
+        "The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:002]",
+        "The Time Machine, Chapter XVI, After the Story [the-time-machine:chapter-xvi:009]"
+      ],
+      "term_recall": 0.5,
+      "latency_ms": 3.4,
+      "answer": "\u201cStory be damned!\u201d said the Time Traveller. (The Time Machine, Chapter III, The Time Traveller Returns [the-time-machine:chapter-iii:010]) There is, however, a tendency to draw an unreal distinction between the former three dimensions and the latter, because it happens that our consciousness moves intermittently in one direction along the latter from the beginning to the end of our lives.\u201d \u201cThat,\u201d said a very young man, making spasmodic efforts to relight his cigar over the lamp; \u201cthat . . . very clear indeed.\u201d \u201cNow, it is very remarkable that this is so extensively overlooked,\u201d continued the Time Traveller, with a slight accession of cheerfulness. (The Time Machine, Chapter I, Introduction [the-time-machine:chapter-i:002]) At the risk of disappointing Richardson I stayed on, waiting for the Time Traveller; waiting for the second, perhaps still stranger story, and the specimens and photographs he would bring with him. (The Time Machine, Chapter XVI, After the Story [the-time-machine:chapter-xvi:009])"
+    },
+    {
+      "id": "frank-01",
+      "question": "Why is Robert Walton sailing towards the North Pole?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Letter 1",
+        "Letter 2"
+      ],
+      "rank": 1,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Letter 2 [frankenstein:letter-2:009]",
+      "best_score": 0.249,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Letter 2 [frankenstein:letter-2:009]",
+        "Frankenstein, Letter 1 [frankenstein:letter-1:003]",
+        "Frankenstein, Letter 1 [frankenstein:letter-1:001]"
+      ],
+      "term_recall": 0.5,
+      "latency_ms": 2.95,
+      "answer": "Your affectionate brother, Robert Walton (Frankenstein, Letter 2 [frankenstein:letter-2:009]) I have read with ardour the accounts of the various voyages which have been made in the prospect of arriving at the North Pacific Ocean through the seas which surround the pole. (Frankenstein, Letter 1 [frankenstein:letter-1:003]) There\u2014for with your leave, my sister, I will put some trust in preceding navigators\u2014there snow and frost are banished; and, sailing over a calm sea, we may be wafted to a land surpassing in wonders and in beauty every region hitherto discovered on the habitable globe. (Frankenstein, Letter 1 [frankenstein:letter-1:001])"
+    },
+    {
+      "id": "frank-02",
+      "question": "What happens to Victor Frankenstein's mother before he leaves for Ingolstadt?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 3"
+      ],
+      "rank": 9,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 7 [frankenstein:chapter-7:004]",
+      "best_score": 0.0878,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 6 [frankenstein:chapter-6:006]",
+        "Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:014]"
+      ],
+      "term_recall": 0.6667,
+      "latency_ms": 4.63,
+      "answer": "Accordingly, a few months after your departure for Ingolstadt, Justine was called home by her repentant mother. (Frankenstein, Chapter 6 [frankenstein:chapter-6:006]) \u201cWell, I\u2019ll eat it,\u201d said Alice, \u201cand if it makes me grow larger, I can reach the key; and if it makes me grow smaller, I can creep under the door; so either way I\u2019ll get into the garden, and I don\u2019t care which happens!\u201d She ate a little bit, and said anxiously to herself, \u201cWhich way? (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:014]) Which way?\u201d, holding her hand on the top of her head to feel which way it was growing, and she was quite surprised to find that she remained the same size: to be sure, this generally happens when one eats cake, but Alice had got so much into the way of expecting nothing but out-of-the-way things to happen, that it seemed quite dull and stupid for life to go on in the common way. (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:014])"
+    },
+    {
+      "id": "frank-03",
+      "question": "How does Professor Waldman inspire Victor to study chemistry?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 3"
+      ],
+      "rank": 1,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 3 [frankenstein:chapter-3:012]",
+      "best_score": 0.1056,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 3 [frankenstein:chapter-3:010]",
+        "Frankenstein, Chapter 3 [frankenstein:chapter-3:009]",
+        "Frankenstein, Chapter 3 [frankenstein:chapter-3:017]"
+      ],
+      "term_recall": 1.0,
+      "latency_ms": 3.52,
+      "answer": "that in the beginning of the following week he intended to commence a course of lectures upon natural philosophy in its general relations, and that M. Waldman, a fellow professor, would lecture upon chemistry the alternate days that he omitted. (Frankenstein, Chapter 3 [frankenstein:chapter-3:010]) My dear sir, you must begin your studies entirely anew.\u201d So saying, he stepped aside and wrote down a list of several books treating of natural philosophy which he desired me to procure, and dismissed me after mentioning that in the beginning of the following week he intended to commence a course of lectures upon natural philosophy in its general relations, and that M. Waldman, a fellow professor, would lecture upon chemistry the alternate days that he omitted. (Frankenstein, Chapter 3 [frankenstein:chapter-3:009]) Chemistry is that branch of natural philosophy in which the greatest improvements have been and may be made; it is on that account that I have made it my peculiar study; but at the same time, I have not neglected the other branches of science. (Frankenstein, Chapter 3 [frankenstein:chapter-3:017])"
+    },
+    {
+      "id": "frank-04",
+      "question": "What happens on the November night when Victor brings his creature to life?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 5"
+      ],
+      "rank": 1,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 5 [frankenstein:chapter-5:000]",
+      "best_score": 0.0829,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 5 [frankenstein:chapter-5:000]",
+        "Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:014]",
+        "Frankenstein, Chapter 22 [frankenstein:chapter-22:007]"
+      ],
+      "term_recall": 0.6667,
+      "latency_ms": 3.63,
+      "answer": "It was on a dreary night of November that I beheld the accomplishment of my toils. (Frankenstein, Chapter 5 [frankenstein:chapter-5:000]) Which way?\u201d, holding her hand on the top of her head to feel which way it was growing, and she was quite surprised to find that she remained the same size: to be sure, this generally happens when one eats cake, but Alice had got so much into the way of expecting nothing but out-of-the-way things to happen, that it seemed quite dull and stupid for life to go on in the common way. (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:014]) \u201cYou have travelled; you have spent several years of your life at Ingolstadt; and I confess to you, my friend, that when I saw you last autumn so unhappy, flying to solitude from the society of every creature, I could not help supposing that you might regret our connection and believe yourself bound in honour to fulfil the wishes of your parents, although they opposed themselves to your inclinations. (Frankenstein, Chapter 22 [frankenstein:chapter-22:007])"
+    },
+    {
+      "id": "frank-05",
+      "question": "Why is Justine Moritz accused of murdering William?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 7",
+        "Chapter 8"
+      ],
+      "rank": 1,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 7 [frankenstein:chapter-7:020]",
+      "best_score": 0.2247,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 7 [frankenstein:chapter-7:020]",
+        "Frankenstein, Chapter 6 [frankenstein:chapter-6:003]"
+      ],
+      "term_recall": 0.3333,
+      "latency_ms": 3.23,
+      "answer": "Indeed, who would credit that Justine Moritz, who was so amiable, and fond of all the family, could suddenly become so capable of so frightful, so appalling a crime?\u201d \u201cJustine Moritz! (Frankenstein, Chapter 7 [frankenstein:chapter-7:020]) you remember on what occasion Justine Moritz entered our family? (Frankenstein, Chapter 6 [frankenstein:chapter-6:003]) Madame Moritz, her mother, was a widow with four children, of whom Justine was the third. (Frankenstein, Chapter 6 [frankenstein:chapter-6:003])"
+    },
+    {
+      "id": "frank-06",
+      "question": "How does the creature learn language by watching the De Lacey cottagers?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 12",
+        "Chapter 13"
+      ],
+      "rank": 1,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 13 [frankenstein:chapter-13:004]",
+      "best_score": 0.0932,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 13 [frankenstein:chapter-13:004]",
+        "Frankenstein, Chapter 15 [frankenstein:chapter-15:015]",
+        "Frankenstein, Chapter 12 [frankenstein:chapter-12:009]"
+      ],
+      "term_recall": 0.6667,
+      "latency_ms": 3.62,
+      "answer": "Presently I found, by the frequent recurrence of some sound which the stranger repeated after them, that she was endeavouring to learn their language; and the idea instantly occurred to me that I should make use of the same instructions to the same end. (Frankenstein, Chapter 13 [frankenstein:chapter-13:004]) the old man. \u2018Come in.\u2019 \u201cI entered. \u2018Pardon this intrusion,\u2019 said I; \u2018I am a traveller in want of a little rest; you would greatly oblige me if you would allow me to remain a few minutes before the fire.\u2019 \u201c\u2018Enter,\u2019 said De Lacey, \u2018and I will try in what manner I can to relieve your wants; but, unfortunately, my children are from home, and as I am blind, I am afraid I shall find it difficult to procure food for you.\u2019 \u201c\u2018Do not trouble yourself, my kind host; I have food; it is warmth and rest only that I need.\u2019 \u201cI sat down, and a silence ensued. (Frankenstein, Chapter 15 [frankenstein:chapter-15:015]) I improved, however, sensibly in this science, but not sufficiently to follow up any kind of conversation, although I applied my whole mind to the endeavour, for I easily perceived that, although I eagerly longed to discover myself to the cottagers, I ought not to make the attempt until I had first become master of their language, which knowledge might enable me to make them overlook the deformity of my figure, for with this also the contrast perpetually presented to my eyes had made me acquainted. (Frankenstein, Chapter 12 [frankenstein:chapter-12:009])"
+    },
+    {
+      "id": "frank-07",
+      "question": "What does the creature ask Frankenstein to make for him?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 16",
+        "Chapter 17"
+      ],
+      "rank": 2,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 24 [frankenstein:chapter-24:047]",
+      "best_score": 0.1018,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 24 [frankenstein:chapter-24:047]",
+        "Frankenstein, Chapter 17 [frankenstein:chapter-17:003]"
+      ],
+      "term_recall": 0.0,
+      "latency_ms": 3.37,
+      "answer": "What does it avail that I now ask thee to pardon me? (Frankenstein, Chapter 24 [frankenstein:chapter-24:047]) What I ask of you is reasonable and moderate; I demand a creature of another sex, but as hideous as myself; the gratification is small, but it is all that I can receive, and it shall content me. (Frankenstein, Chapter 17 [frankenstein:chapter-17:003]) If any being felt emotions of benevolence towards me, I should return them a hundred and a hundredfold; for that one creature\u2019s sake I would make peace with the whole kind! (Frankenstein, Chapter 17 [frankenstein:chapter-17:003])"
+    },
+    {
+      "id": "frank-08",
+      "question": "Why does Victor destroy the female creature he was making?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 20"
+      ],
+      "rank": 2,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 10 [frankenstein:chapter-10:013]",
+      "best_score": 0.0613,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 10 [frankenstein:chapter-10:013]",
+        "Frankenstein, Chapter 20 [frankenstein:chapter-20:001]",
+        "Frankenstein, Chapter 17 [frankenstein:chapter-17:009]"
+      ],
+      "term_recall": 0.6667,
+      "latency_ms": 3.33,
+      "answer": "You accuse me of murder, and yet you would, with a satisfied conscience, destroy your own creature. (Frankenstein, Chapter 10 [frankenstein:chapter-10:013]) They might even hate each other; the creature who already lived loathed his own deformity, and might he not conceive a greater abhorrence for it when it came before his eyes in the female form? (Frankenstein, Chapter 20 [frankenstein:chapter-20:001]) Turning to him, therefore, I said, \u201cI consent to your demand, on your solemn oath to quit Europe for ever, and every other place in the neighbourhood of man, as soon as I shall deliver into your hands a female who will accompany you in your exile.\u201d \u201cI swear,\u201d he cried, \u201cby the sun, and by the blue sky of heaven, and by the fire of love that burns my heart, that if you grant my prayer, while they exist you shall never behold me again. (Frankenstein, Chapter 17 [frankenstein:chapter-17:009])"
+    },
+    {
+      "id": "frank-09",
+      "question": "What happens to Elizabeth on Victor's wedding night?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 23"
+      ],
+      "rank": 10,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 20 [frankenstein:chapter-20:009]",
+      "best_score": 0.154,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 20 [frankenstein:chapter-20:009]",
+        "Frankenstein, Chapter 22 [frankenstein:chapter-22:009]"
+      ],
+      "term_recall": 0.3333,
+      "latency_ms": 3.47,
+      "answer": "shall be with you on your wedding-night.\u201d I started forward and exclaimed, \u201cVillain! (Frankenstein, Chapter 20 [frankenstein:chapter-20:009]) And then I thought again of his words\u2014\u201c_I will be with you on your wedding-night._\u201d That, then, was the period fixed for the fulfilment of my destiny. (Frankenstein, Chapter 20 [frankenstein:chapter-20:009]) \u201cGeneva, May 18th, 17\u2014\u201d This letter revived in my memory what I had before forgotten, the threat of the fiend\u2014\u201c_I will be with you on your wedding-night!_\u201d Such was my sentence, and on that night would the d\u00e6mon employ every art to destroy me and tear me from the glimpse of happiness which promised partly to console my sufferings. (Frankenstein, Chapter 22 [frankenstein:chapter-22:009])"
+    },
+    {
+      "id": "frank-10",
+      "question": "What does the creature tell Walton before leaving Victor's ship at the end?",
+      "book": "Frankenstein",
+      "expected_chapters": [
+        "Chapter 24"
+      ],
+      "rank": 3,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Letter 4 [frankenstein:letter-4:000]",
+      "best_score": 0.0734,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Letter 4 [frankenstein:letter-4:000]",
+        "Frankenstein, Letter 2 [frankenstein:letter-2:009]",
+        "Frankenstein, Chapter 24 [frankenstein:chapter-24:041]"
+      ],
+      "term_recall": 0.6667,
+      "latency_ms": 3.11,
+      "answer": "Last Monday (July 31st) we were nearly surrounded by ice, which closed in the ship on all sides, scarcely leaving her the sea-room in which she floated. (Frankenstein, Letter 4 [frankenstein:letter-4:000]) Your affectionate brother, Robert Walton (Frankenstein, Letter 2 [frankenstein:letter-2:009]) Think not, Walton, that in the last moments of my existence I feel that burning hatred and ardent desire of revenge I once expressed; but I feel myself justified in desiring the death of my adversary. (Frankenstein, Chapter 24 [frankenstein:chapter-24:041])"
+    },
+    {
+      "id": "ooc-01",
+      "question": "What is the capital of France?",
+      "book": null,
+      "expected_chapters": [],
+      "rank": null,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:004]",
+      "best_score": 0.1,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:004]",
+        "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:012]",
+        "Alice's Adventures in Wonderland, Chapter III, A Caucus-Race and a Long Tale [alice-s-adventures-in-wonderland:chapter-iii:010]"
+      ],
+      "term_recall": null,
+      "latency_ms": 3.58,
+      "answer": "London is the capital of Paris, and Paris is the capital of Rome, and Rome\u2014no, _that\u2019s_ all wrong, I\u2019m certain! (Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:004]) in the pool, \u201cand she sits purring so nicely by the fire, licking her paws and washing her face\u2014and she is such a nice soft thing to nurse\u2014and she\u2019s such a capital one for catching mice\u2014oh, I beg your pardon!\u201d cried Alice again, for this time the Mouse was bristling all over, and she felt certain it must be really offended. (Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:012]) And she\u2019s such a capital one for catching mice you can\u2019t think! (Alice's Adventures in Wonderland, Chapter III, A Caucus-Race and a Long Tale [alice-s-adventures-in-wonderland:chapter-iii:010])"
+    },
+    {
+      "id": "ooc-02",
+      "question": "Who wrote the play Hamlet?",
+      "book": null,
+      "expected_chapters": [],
+      "rank": null,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 24 [frankenstein:chapter-24:012]",
+      "best_score": 0.0646,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 24 [frankenstein:chapter-24:012]",
+        "Alice's Adventures in Wonderland, Chapter VI, Pig and Pepper [alice-s-adventures-in-wonderland:chapter-vi:001]",
+        "Frankenstein, Chapter 22 [frankenstein:chapter-22:012]"
+      ],
+      "term_recall": null,
+      "latency_ms": 3.37,
+      "answer": "With new courage, therefore, I pressed on, and in two days arrived at a wretched hamlet on the seashore. (Frankenstein, Chapter 24 [frankenstein:chapter-24:012]) An invitation from the Queen to play croquet.\u201d The Frog-Footman repeated, in the same solemn tone, only changing the order of the words a little, \u201cFrom the Queen. (Alice's Adventures in Wonderland, Chapter VI, Pig and Pepper [alice-s-adventures-in-wonderland:chapter-vi:001]) In this state of mind I wrote to Elizabeth. (Frankenstein, Chapter 22 [frankenstein:chapter-22:012])"
+    },
+    {
+      "id": "ooc-03",
+      "question": "How does photosynthesis work in plants?",
+      "book": null,
+      "expected_chapters": [],
+      "rank": null,
+      "top1_book": "The Time Machine",
+      "top1": "The Time Machine, Chapter VI, The Sunset of Mankind [the-time-machine:chapter-vi:009]",
+      "best_score": 0.0809,
+      "abstained": false,
+      "citations": [
+        "The Time Machine, Chapter VI, The Sunset of Mankind [the-time-machine:chapter-vi:009]",
+        "Frankenstein, Chapter 11 [frankenstein:chapter-11:018]"
+      ],
+      "term_recall": null,
+      "latency_ms": 3.05,
+      "answer": "Our agriculture and horticulture destroy a weed just here and there and cultivate perhaps a score or so of wholesome plants, leaving the greater number to fight out a balance as they can. (The Time Machine, Chapter VI, The Sunset of Mankind [the-time-machine:chapter-vi:009]) We improve our favourite plants and animals\u2014and how few they are\u2014gradually by selective breeding; now a new and better peach, now a seedless grape, now a sweeter and larger flower, now a more convenient breed of cattle. (The Time Machine, Chapter VI, The Sunset of Mankind [the-time-machine:chapter-vi:009]) She seemed pleased and went into the garden for some roots and plants, which she placed in water, and then upon the fire. (Frankenstein, Chapter 11 [frankenstein:chapter-11:018])"
+    },
+    {
+      "id": "ooc-04",
+      "question": "What was the stock market return in 2024?",
+      "book": null,
+      "expected_chapters": [],
+      "rank": null,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 8 [frankenstein:chapter-8:005]",
+      "best_score": 0.0849,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 8 [frankenstein:chapter-8:005]",
+        "Frankenstein, Chapter 8 [frankenstein:chapter-8:002]",
+        "Frankenstein, Letter 2 [frankenstein:letter-2:005]"
+      ],
+      "term_recall": null,
+      "latency_ms": 3.24,
+      "answer": "That she had been bewildered when questioned by the market-woman was not surprising, since she had passed a sleepless night and the fate of poor William was yet uncertain. (Frankenstein, Chapter 8 [frankenstein:chapter-8:005]) She had been out the whole of the night on which the murder had been committed and towards morning had been perceived by a market-woman not far from the spot where the body of the murdered child had been afterwards found. (Frankenstein, Chapter 8 [frankenstein:chapter-8:002]) He had already bought a farm with his money, on which he had designed to pass the remainder of his life; but he bestowed the whole on his rival, together with the remains of his prize-money to purchase stock, and then himself solicited the young woman\u2019s father to consent to her marriage with her lover. (Frankenstein, Letter 2 [frankenstein:letter-2:005])"
+    },
+    {
+      "id": "ooc-05",
+      "question": "How do I bake a loaf of sourdough bread?",
+      "book": null,
+      "expected_chapters": [],
+      "rank": null,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 11 [frankenstein:chapter-11:013]",
+      "best_score": 0.1143,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 11 [frankenstein:chapter-11:013]",
+        "Frankenstein, Chapter 11 [frankenstein:chapter-11:018]",
+        "Frankenstein, Chapter 11 [frankenstein:chapter-11:017]"
+      ],
+      "term_recall": null,
+      "latency_ms": 3.27,
+      "answer": "I had first, however, provided for my sustenance for that day by a loaf of coarse bread, which I purloined, and a cup with which I could drink more conveniently than from my hand of the pure water which flowed by my retreat. (Frankenstein, Chapter 11 [frankenstein:chapter-11:013]) a nook of the cottage, and he showed her a large loaf and a piece of cheese. (Frankenstein, Chapter 11 [frankenstein:chapter-11:018]) The girl met him at the door, helped to relieve him of his burden, and taking some of the fuel into the cottage, placed it on the fire; then she and the youth went apart into a nook of the cottage, and he showed her a large loaf and a piece of cheese. (Frankenstein, Chapter 11 [frankenstein:chapter-11:017])"
+    },
+    {
+      "id": "ooc-06",
+      "question": "How do I sort a list in Python?",
+      "book": null,
+      "expected_chapters": [],
+      "rank": null,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter XI, Who Stole the Tarts? [alice-s-adventures-in-wonderland:chapter-xi:013]",
+      "best_score": 0.0775,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter XI, Who Stole the Tarts? [alice-s-adventures-in-wonderland:chapter-xi:013]",
+        "Frankenstein, Chapter 3 [frankenstein:chapter-3:018]",
+        "Frankenstein, Chapter 24 [frankenstein:chapter-24:020]"
+      ],
+      "term_recall": null,
+      "latency_ms": 3.07,
+      "answer": "It quite makes my forehead ache!\u201d Alice watched the White Rabbit as he fumbled over the list, feeling very curious to see what the next witness would be like, \u201c\u2014for they haven\u2019t got much evidence _yet_,\u201d she said to herself. (Alice's Adventures in Wonderland, Chapter XI, Who Stole the Tarts? [alice-s-adventures-in-wonderland:chapter-xi:013]) He also gave me the list of books which I had requested, and I took my leave. (Frankenstein, Chapter 3 [frankenstein:chapter-3:018]) Yet, when I am dead, if he should appear, if the ministers of vengeance should conduct him to you, swear that he shall not live\u2014swear that he shall not triumph over my accumulated woes and survive to add to the list of his dark crimes. (Frankenstein, Chapter 24 [frankenstein:chapter-24:020])"
+    },
+    {
+      "id": "ooc-07",
+      "question": "In what year did humans first land on the Moon?",
+      "book": null,
+      "expected_chapters": [],
+      "rank": null,
+      "top1_book": "Frankenstein",
+      "top1": "Frankenstein, Chapter 20 [frankenstein:chapter-20:016]",
+      "best_score": 0.0782,
+      "abstained": false,
+      "citations": [
+        "Frankenstein, Chapter 5 [frankenstein:chapter-5:008]",
+        "The Time Machine, Chapter V, In the Golden Age [the-time-machine:chapter-v:003]",
+        "Frankenstein, Chapter 21 [frankenstein:chapter-21:000]"
+      ],
+      "term_recall": null,
+      "latency_ms": 3.37,
+      "answer": "\u201cYou may easily believe,\u201d said he, \u201chow great was the difficulty to persuade my father that all necessary knowledge was not comprised in the noble art of book-keeping; and, indeed, I believe I left him incredulous to the last, for his constant answer to my unwearied entreaties was the same as that of the Dutch schoolmaster in The Vicar of Wakefield: \u2018I have ten thousand florins a year without Greek, I eat heartily without Greek.\u2019 But his affection for me at length overcame his dislike of learning, and he has permitted me to undertake a voyage of discovery to the land of knowledge.\u201d \u201cIt gives me the greatest delight to see you; but tell me how you left my father, brothers, and Elizabeth.\u201d \u201cVery well, and very happy, only a little uneasy that they hear from you so seldom. (Frankenstein, Chapter 5 [frankenstein:chapter-5:008]) You see, I had always anticipated that the people of the year Eight Hundred and Two Thousand odd would be incredibly in front of us in knowledge, art, everything. (The Time Machine, Chapter V, In the Golden Age [the-time-machine:chapter-v:003]) It was a very dark night, as the moon had not yet risen; they did not land at the harbour, but, as they had been accustomed, at a creek about two miles below. (Frankenstein, Chapter 21 [frankenstein:chapter-21:000])"
+    },
+    {
+      "id": "ooc-08",
+      "question": "What is the largest ocean on Earth?",
+      "book": null,
+      "expected_chapters": [],
+      "rank": null,
+      "top1_book": "Alice's Adventures in Wonderland",
+      "top1": "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:000]",
+      "best_score": 0.066,
+      "abstained": false,
+      "citations": [
+        "Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:000]",
+        "Frankenstein, Chapter 24 [frankenstein:chapter-24:014]",
+        "The Time Machine, Chapter IX, The Morlocks [the-time-machine:chapter-ix:002]"
+      ],
+      "term_recall": null,
+      "latency_ms": 3.21,
+      "answer": "\u201cCuriouser and curiouser!\u201d cried Alice (she was so much surprised, that for the moment she quite forgot how to speak good English); \u201cnow I\u2019m opening out like the largest telescope that ever was! (Alice's Adventures in Wonderland, Chapter II, The Pool of Tears [alice-s-adventures-in-wonderland:chapter-ii:000]) He had escaped me, and I must commence a destructive and almost endless journey across the mountainous ices of the ocean, amidst cold that few of the inhabitants could long endure and which I, the native of a genial and sunny climate, could not hope to survive. (Frankenstein, Chapter 24 [frankenstein:chapter-24:014]) It was larger than the largest of the palaces or ruins I knew, and the fa\u00e7ade had an Oriental look: the face of it having the lustre, as well as the pale-green tint, a kind of bluish-green, of a certain type of Chinese porcelain. (The Time Machine, Chapter IX, The Morlocks [the-time-machine:chapter-ix:002])"
+    }
+  ],
+  "corpus": {
+    "books": 3,
+    "chapters": 57,
+    "chunks": 968,
+    "chunks_per_book": {
+      "Alice's Adventures in Wonderland": 191,
+      "The Time Machine": 234,
+      "Frankenstein": 543
+    },
+    "vocabulary_size": 60109,
+    "total_words": 170040
+  },
+  "index_build_seconds": 2.61
+}

@@ -1,0 +1,447 @@
+{
+  "description": "Hand-labelled evaluation questions. In-corpus questions name the book and chapter(s) where the answer evidence appears; more than one chapter is listed when the evidence spans chapters. expected_terms are words a good extractive answer should contain. Out-of-corpus questions have no answer in the three books and should trigger abstention.",
+  "questions": [
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter I"
+      ],
+      "expected_terms": [
+        "rabbit",
+        "waistcoat",
+        "watch"
+      ],
+      "id": "alice-01",
+      "question": "Why does Alice follow the White Rabbit down the rabbit hole?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter I"
+      ],
+      "expected_terms": [
+        "shut up like a telescope",
+        "smaller"
+      ],
+      "id": "alice-02",
+      "question": "What happens to Alice when she drinks from the bottle labelled Drink Me?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter II"
+      ],
+      "expected_terms": [
+        "pool",
+        "tears",
+        "mouse"
+      ],
+      "id": "alice-03",
+      "question": "How does Alice end up swimming in a pool of tears with a Mouse?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter III"
+      ],
+      "expected_terms": [
+        "everybody has won",
+        "prizes"
+      ],
+      "id": "alice-04",
+      "question": "Who wins the Caucus-race and what prizes are given?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter V"
+      ],
+      "expected_terms": [
+        "mushroom",
+        "grow taller",
+        "grow shorter"
+      ],
+      "id": "alice-05",
+      "question": "What does the Caterpillar tell Alice about the mushroom and growing taller or shorter?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter VI",
+        "Chapter VIII"
+      ],
+      "expected_terms": [
+        "cheshire",
+        "cat",
+        "mad"
+      ],
+      "id": "alice-06",
+      "question": "What does the Cheshire Cat tell Alice about which way she ought to go?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter VII"
+      ],
+      "expected_terms": [
+        "raven",
+        "writing-desk"
+      ],
+      "id": "alice-07",
+      "question": "What riddle does the Hatter ask Alice at the mad tea-party?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter VIII"
+      ],
+      "expected_terms": [
+        "flamingo",
+        "hedgehog",
+        "croquet"
+      ],
+      "id": "alice-08",
+      "question": "How is croquet played on the Queen's croquet ground with flamingos and hedgehogs?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter X"
+      ],
+      "expected_terms": [
+        "lobster",
+        "quadrille",
+        "dance"
+      ],
+      "id": "alice-09",
+      "question": "What is the Lobster Quadrille dance that the Mock Turtle and Gryphon describe?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter XI",
+        "Chapter XII"
+      ],
+      "expected_terms": [
+        "knave",
+        "tarts"
+      ],
+      "id": "alice-10",
+      "question": "Who is accused of stealing the Queen's tarts at the trial?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter I"
+      ],
+      "expected_terms": [
+        "fourth dimension",
+        "time"
+      ],
+      "id": "time-01",
+      "question": "What does the Time Traveller say about time as a fourth dimension?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter I",
+        "Chapter II"
+      ],
+      "expected_terms": [
+        "model",
+        "lever",
+        "ivory"
+      ],
+      "id": "time-02",
+      "question": "What does the model Time Machine look like and what happens when the lever is pressed?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter IV",
+        "Chapter V"
+      ],
+      "expected_terms": [
+        "eight hundred and two"
+      ],
+      "id": "time-03",
+      "question": "To what future year does the Time Traveller journey?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter V",
+        "Chapter VI"
+      ],
+      "expected_terms": [
+        "eloi",
+        "fruit"
+      ],
+      "id": "time-04",
+      "question": "What are the Eloi like and how do they live in the Golden Age?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter VIII",
+        "Chapter IX"
+      ],
+      "expected_terms": [
+        "morlocks",
+        "underground"
+      ],
+      "id": "time-05",
+      "question": "Who are the Morlocks and where do they live underground?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter VIII"
+      ],
+      "expected_terms": [
+        "weena",
+        "water"
+      ],
+      "id": "time-06",
+      "question": "How does the Time Traveller rescue Weena from drowning?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter XI"
+      ],
+      "expected_terms": [
+        "green porcelain",
+        "museum",
+        "matches"
+      ],
+      "id": "time-07",
+      "question": "What does the Time Traveller find in the Palace of Green Porcelain?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter XIII"
+      ],
+      "expected_terms": [
+        "white sphinx",
+        "morlocks",
+        "trap"
+      ],
+      "id": "time-08",
+      "question": "How do the Morlocks trap the Time Traveller at the White Sphinx?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter XIV"
+      ],
+      "expected_terms": [
+        "crabs",
+        "sun"
+      ],
+      "id": "time-09",
+      "question": "What does the Time Traveller see in the further vision of a dying Earth with giant crabs?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter XVI",
+        "Epilogue"
+      ],
+      "expected_terms": [
+        "time traveller",
+        "never returned"
+      ],
+      "id": "time-10",
+      "question": "What happens to the Time Traveller at the end of the story?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Letter 1",
+        "Letter 2"
+      ],
+      "expected_terms": [
+        "north pole",
+        "voyage"
+      ],
+      "id": "frank-01",
+      "question": "Why is Robert Walton sailing towards the North Pole?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 3"
+      ],
+      "expected_terms": [
+        "mother",
+        "died",
+        "ingolstadt"
+      ],
+      "id": "frank-02",
+      "question": "What happens to Victor Frankenstein's mother before he leaves for Ingolstadt?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 3"
+      ],
+      "expected_terms": [
+        "waldman",
+        "chemistry"
+      ],
+      "id": "frank-03",
+      "question": "How does Professor Waldman inspire Victor to study chemistry?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 5"
+      ],
+      "expected_terms": [
+        "november",
+        "dull yellow eye",
+        "creature"
+      ],
+      "id": "frank-04",
+      "question": "What happens on the November night when Victor brings his creature to life?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 7",
+        "Chapter 8"
+      ],
+      "expected_terms": [
+        "justine",
+        "william",
+        "murder"
+      ],
+      "id": "frank-05",
+      "question": "Why is Justine Moritz accused of murdering William?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 12",
+        "Chapter 13"
+      ],
+      "expected_terms": [
+        "cottagers",
+        "language",
+        "words"
+      ],
+      "id": "frank-06",
+      "question": "How does the creature learn language by watching the De Lacey cottagers?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 16",
+        "Chapter 17"
+      ],
+      "expected_terms": [
+        "female",
+        "companion"
+      ],
+      "id": "frank-07",
+      "question": "What does the creature ask Frankenstein to make for him?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 20"
+      ],
+      "expected_terms": [
+        "destroyed",
+        "female",
+        "creature"
+      ],
+      "id": "frank-08",
+      "question": "Why does Victor destroy the female creature he was making?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 23"
+      ],
+      "expected_terms": [
+        "elizabeth",
+        "wedding",
+        "dead"
+      ],
+      "id": "frank-09",
+      "question": "What happens to Elizabeth on Victor's wedding night?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 24"
+      ],
+      "expected_terms": [
+        "walton",
+        "creature",
+        "death"
+      ],
+      "id": "frank-10",
+      "question": "What does the creature tell Walton before leaving Victor's ship at the end?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-01",
+      "question": "What is the capital of France?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-02",
+      "question": "Who wrote the play Hamlet?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-03",
+      "question": "How does photosynthesis work in plants?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-04",
+      "question": "What was the stock market return in 2024?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-05",
+      "question": "How do I bake a loaf of sourdough bread?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-06",
+      "question": "How do I sort a list in Python?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-07",
+      "question": "In what year did humans first land on the Moon?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-08",
+      "question": "What is the largest ocean on Earth?"
+    }
+  ]
+}

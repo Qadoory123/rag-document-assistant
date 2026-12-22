@@ -10,10 +10,11 @@ TF-IDF by default, answers are composed extractively from retrieved passages,
 and an optional local embedding model or LLM can be plugged in later through
 a small interface.
 
-**Status: in progress, core engine working.** The engine works end to end
-from the command line: it downloads the books, chunks them, builds a TF-IDF
-index, and answers questions with cited passages. The agent loop, measured
-evaluation and web demo are still to come. Design notes are in
+**Status: in progress, core engine and agent loop working.** From the
+command line it downloads the books, chunks them, builds a TF-IDF index,
+answers questions with cited passages, and runs a hand-coded agent loop
+that routes requests to tools and logs every step. Measured evaluation
+and a web demo are still to come. Design notes are in
 [docs/design.md](docs/design.md).
 
 ## Why this project
@@ -40,14 +41,6 @@ setup time rather than committed to this repo:
 
 Sources and licence notes are in [data/SOURCES.md](data/SOURCES.md).
 
-## Roadmap
-
-- [x] Research and design: corpus, architecture, evaluation plan
-- [x] Core engine: loading, chunking, TF-IDF retrieval, extractive answers with citations
-- [ ] Hand-coded agent loop and tools (search, summarise, calculator), step logging
-- [ ] Evaluation: labelled questions, recall@k, MRR, latency, charts
-- [ ] Web UI and API (FastAPI), live demo on free hosting
-- [ ] Final polish: full README, architecture diagram, results table, demo link
 
 ## How to run
 
@@ -56,6 +49,8 @@ pip install -r requirements.txt
 python -m src.cli --stats
 python -m src.cli "What does the creature ask Frankenstein to make for him?"
 python -m src.cli "Why does Alice follow the White Rabbit down the rabbit hole?"
+python -m src.cli --agent "Summarise Frankenstein chapter 5"
+python -m src.cli --agent "Why did Alice follow the White Rabbit, and calculate 191 + 234 + 543?"
 ```
 
 The first run downloads the three books from Project Gutenberg into
@@ -75,9 +70,42 @@ Retrieved 5 chunks in 6.7 ms:
   0.101  Frankenstein, Chapter 17 [frankenstein:chapter-17:003]
 ```
 
+## Agent loop and tools
+
+With `--agent`, a hand-coded loop plans and executes tool calls instead of
+going straight to retrieval. There is no agent framework and no LLM in the
+default path: a transparent rule-based planner routes each request, the
+loop runs at most 5 steps, and every step is logged with its tool,
+arguments, reason, result summary and latency.
+
+Tools: `search_documents`, `expand_context` (neighbouring chunks around a
+result), `summarise_document` (a book or one chapter, extractive with
+citations), `calculator` (safe arithmetic parsed with the `ast` module,
+never `eval`), and `corpus_stats`. Compound requests queue several tools
+in order, and weak retrieval (top score under 0.12) triggers one context
+expansion before answering.
+
+Real example, run on 22 December 2026:
+
+```text
+$ python -m src.cli --agent "Why did Alice follow the White Rabbit, and calculate 191 + 234 + 543?"
+... cited answer about the Rabbit ...
+191 + 234 + 543 = 968
+
+Agent steps (4.2 ms total):
+1. search_documents(query='Why did Alice follow the White Rabbit', k=5) [ok, 1.7 ms] 5 chunks, best 0.173 (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:000])
+   reason: question needs evidence from the books
+2. calculator(expression='191 + 234 + 543') [ok, 0.1 ms] 191 + 234 + 543 = 968
+   reason: request contains an arithmetic expression
+```
+
+Tool errors are logged and reported instead of crashing: asking for a
+chapter that does not exist, or feeding the calculator code instead of
+arithmetic, both fail cleanly in the step log.
+
 ## What works so far (measured)
 
-Measured on 21 December 2026 over the real downloaded corpus:
+Measured on 21 and 22 December 2026 over the real downloaded corpus:
 
 | Measure | Result |
 | --- | --- |
@@ -86,7 +114,7 @@ Measured on 21 December 2026 over the real downloaded corpus:
 | TF-IDF vocabulary (1-2 grams) | 60,109 terms |
 | Index build (load, chunk, TF-IDF) | about 3.4 s |
 | Query latency, median of 7 sample questions | 5.5 ms |
-| Tests | 17 passed (`python -m pytest tests -q`, needs `requirements-dev.txt`) |
+| Tests | 41 passed (`python -m pytest tests -q`, needs `requirements-dev.txt`) |
 
 Sample questions were run across all three books. Retrieval put the right
 book and chapter at the top for the Alice and creature questions above.
@@ -96,7 +124,9 @@ where do they live?" retrieves action scenes instead of the explanation
 chapter, "How does Victor Frankenstein bring his creature to life?" gets
 weak passages because the novel itself never explains the method, and an
 out-of-corpus question ("What is the capital of France?") still returns
-Alice's "London is the capital of Paris" joke instead of abstaining.
+Alice's "London is the capital of Paris" joke instead of abstaining, and
+whole-book summaries are extractive sentence picks, so they read as
+highlights rather than a fluent synopsis.
 The evaluation stage will measure recall, MRR and abstention properly with
 a labelled question set instead of relying on samples.
 
@@ -127,8 +157,10 @@ src/
   index.py     TF-IDF index (default) and optional MiniLM dense index
   answer.py    extractive answer composer with citations, Generator hook
   engine.py    corpus to chunks to index to cited answer
-  cli.py       python -m src.cli "your question"
-tests/         loader, chunker and engine tests (no network needed)
+  tools.py     search, context expansion, summariser, calculator, stats
+  agent.py     hand-coded loop, rule-based planner, step logging
+  cli.py       python -m src.cli "your question" (add --agent for the loop)
+tests/         loader, chunker, engine, tools and agent tests (no network needed)
 data/SOURCES.md  corpus sources and licences
 docs/design.md   architecture and design notes
 ```

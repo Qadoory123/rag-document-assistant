@@ -10,12 +10,12 @@ TF-IDF by default, answers are composed extractively from retrieved passages,
 and an optional local embedding model or LLM can be plugged in later through
 a small interface.
 
-**Status: in progress, core engine and agent loop working.** From the
-command line it downloads the books, chunks them, builds a TF-IDF index,
-answers questions with cited passages, and runs a hand-coded agent loop
-that routes requests to tools and logs every step. Measured evaluation
-and a web demo are still to come. Design notes are in
-[docs/design.md](docs/design.md).
+**Status: in progress, core engine, agent loop and evaluation working.**
+From the command line it downloads the books, chunks them, builds a TF-IDF
+index, answers questions with cited passages, and runs a hand-coded agent
+loop that routes requests to tools and logs every step. Retrieval and
+abstention have been measured on a labelled question set (below). A web
+demo is still to come. Design notes are in [docs/design.md](docs/design.md).
 
 ## Why this project
 
@@ -114,21 +114,58 @@ Measured on 21 and 22 December 2026 over the real downloaded corpus:
 | TF-IDF vocabulary (1-2 grams) | 60,109 terms |
 | Index build (load, chunk, TF-IDF) | about 3.4 s |
 | Query latency, median of 7 sample questions | 5.5 ms |
-| Tests | 41 passed (`python -m pytest tests -q`, needs `requirements-dev.txt`) |
+| Tests | 45 passed (`python -m pytest tests -q`, needs `requirements-dev.txt`) |
 
-Sample questions were run across all three books. Retrieval put the right
-book and chapter at the top for the Alice and creature questions above.
-Known limits, honestly: extractive answers quote sentences rather than
-paraphrasing, so some answers are partial. "Who are the Morlocks and
-where do they live?" retrieves action scenes instead of the explanation
-chapter, "How does Victor Frankenstein bring his creature to life?" gets
-weak passages because the novel itself never explains the method, and an
-out-of-corpus question ("What is the capital of France?") still returns
-Alice's "London is the capital of Paris" joke instead of abstaining, and
-whole-book summaries are extractive sentence picks, so they read as
-highlights rather than a fluent synopsis.
-The evaluation stage will measure recall, MRR and abstention properly with
-a labelled question set instead of relying on samples.
+## Evaluation (measured)
+
+A hand-labelled set of 38 questions in [eval/questions.json](eval/questions.json):
+30 in-corpus questions (10 per book, each labelled with the chapter where
+the answer evidence appears) and 8 out-of-corpus questions that should be
+refused. Run it with `python -m src.evaluate` (needs `requirements-dev.txt`
+for matplotlib). Full per-question results are in
+[eval/results.json](eval/results.json). Measured 22 December 2026:
+
+| Measure | Result |
+| --- | --- |
+| Hit@1 / Hit@3 / Hit@5 / Hit@10 (expected chapter retrieved) | 60.0% / 80.0% / 86.7% / 93.3% |
+| Mean reciprocal rank | 0.711 |
+| Top-1 book accuracy | 100% (30/30) |
+| Expected terms present in the extractive answer | 55.6% on average |
+| Answers carrying a citation | 100% of answered questions |
+| In-corpus questions wrongly refused | 0% |
+| Out-of-corpus questions correctly refused | 0% (0/8, see below) |
+| Query latency, median / p95 over 38 questions | 3.5 ms / 3.7 ms |
+
+![Chapter-level retrieval hit rate](docs/figures/retrieval-hit-at-k.png)
+
+Alice retrieves best (Hit@3 100%), Frankenstein is in the middle
+(Hit@10 100% but Hit@1 only 50%), and The Time Machine is weakest
+(Hit@10 80%): its narration repeats phrases like "the Time Traveller"
+across chapters, so TF-IDF often ranks the framing chapters above the
+chapter with the actual evidence.
+
+The honest failure is abstention. At the current threshold (best chunk
+score below 0.05), none of the 8 out-of-corpus questions is refused:
+"What is the capital of France?" still returns Alice's "London is the
+capital of Paris" joke, and "How do I bake a loaf of sourdough bread?"
+matches Frankenstein's stolen loaf. The score distributions overlap too
+much for one threshold to fix it. Refusing all 8 would need a threshold
+near 0.12, which would also refuse about 37% of answerable questions.
+The threshold is left at 0.05 and the trade-off is documented rather
+than tuned away on 8 questions; better abstention needs a stronger
+signal than the raw cosine score.
+
+![Retrieval scores for answerable and unanswerable questions](docs/figures/score-distribution.png)
+
+![Abstention threshold trade-off](docs/figures/threshold-sweep.png)
+
+Other known limits: extractive answers quote sentences rather than
+paraphrasing, so some answers are partial (the 55.6% expected-term
+figure), "Who are the Morlocks and where do they live?" retrieves action
+scenes instead of the explanation chapter, "How does Victor Frankenstein
+bring his creature to life?" gets weak passages because the novel itself
+never explains the method, and whole-book summaries are extractive
+sentence picks, so they read as highlights rather than a fluent synopsis.
 
 ## Architecture
 
@@ -160,7 +197,10 @@ src/
   tools.py     search, context expansion, summariser, calculator, stats
   agent.py     hand-coded loop, rule-based planner, step logging
   cli.py       python -m src.cli "your question" (add --agent for the loop)
-tests/         loader, chunker, engine, tools and agent tests (no network needed)
+  evaluate.py  labelled evaluation, metrics and figures (python -m src.evaluate)
+tests/         loader, chunker, engine, tools, agent and evaluation tests
+eval/          labelled questions and measured results (JSON)
+docs/figures/  evaluation charts used in this README
 data/SOURCES.md  corpus sources and licences
 docs/design.md   architecture and design notes
 ```

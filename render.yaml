@@ -1,0 +1,15 @@
+# Free Render web service for the live demo.
+# Render reads this blueprint from the repo root. The books are public
+# domain and are downloaded from Project Gutenberg on first use, so
+# nothing copyrighted or secret is stored in the repo or the service.
+services:
+  - type: web
+    name: rag-document-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn src.web:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"

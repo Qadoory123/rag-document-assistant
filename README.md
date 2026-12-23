@@ -17,6 +17,10 @@ requests to tools and logs every step, from the command line or the web UI.
 Retrieval and abstention have been measured on a labelled question set
 (below). Design notes are in [docs/design.md](docs/design.md).
 
+**Live demo:** https://rag-document-assistant-uyuv.onrender.com
+(free instance, so the first visit after a quiet spell can take up to a
+minute while it wakes up).
+
 ## Why this project
 
 The idea comes from an AI engineering roadmap by @volkan.js: first build with

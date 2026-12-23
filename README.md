@@ -10,12 +10,12 @@ TF-IDF by default, answers are composed extractively from retrieved passages,
 and an optional local embedding model or LLM can be plugged in later through
 a small interface.
 
-**Status: in progress, core engine, agent loop and evaluation working.**
-From the command line it downloads the books, chunks them, builds a TF-IDF
-index, answers questions with cited passages, and runs a hand-coded agent
-loop that routes requests to tools and logs every step. Retrieval and
-abstention have been measured on a labelled question set (below). A web
-demo is still to come. Design notes are in [docs/design.md](docs/design.md).
+**Status: in progress, core engine, agent loop, evaluation and web UI working.**
+It downloads the books, chunks them, builds a TF-IDF index, answers
+questions with cited passages, and runs a hand-coded agent loop that routes
+requests to tools and logs every step, from the command line or the web UI.
+Retrieval and abstention have been measured on a labelled question set
+(below). Design notes are in [docs/design.md](docs/design.md).
 
 ## Why this project
 
@@ -46,6 +46,7 @@ Sources and licence notes are in [data/SOURCES.md](data/SOURCES.md).
 
 ```bash
 pip install -r requirements.txt
+uvicorn src.web:app --reload   # web UI at http://127.0.0.1:8000, API docs at /docs
 python -m src.cli --stats
 python -m src.cli "What does the creature ask Frankenstein to make for him?"
 python -m src.cli "Why does Alice follow the White Rabbit down the rabbit hole?"
@@ -114,7 +115,7 @@ Measured on 21 and 22 December 2026 over the real downloaded corpus:
 | TF-IDF vocabulary (1-2 grams) | 60,109 terms |
 | Index build (load, chunk, TF-IDF) | about 3.4 s |
 | Query latency, median of 7 sample questions | 5.5 ms |
-| Tests | 45 passed (`python -m pytest tests -q`, needs `requirements-dev.txt`) |
+| Tests | 50 passed (`python -m pytest tests -q`, needs `requirements-dev.txt`) |
 
 ## Evaluation (measured)
 
@@ -167,6 +168,25 @@ bring his creature to life?" gets weak passages because the novel itself
 never explains the method, and whole-book summaries are extractive
 sentence picks, so they read as highlights rather than a fluent synopsis.
 
+## Web UI and API
+
+`src/web.py` is a small FastAPI app serving a single-page interface
+(`static/index.html`, no build step and no external assets) plus a JSON API:
+
+| Route | What it does |
+| --- | --- |
+| `GET /` | the web UI: ask a question, toggle agent mode, see citations, retrieved passages and the agent step log |
+| `GET /api/health` | `{"status": "ok", "engine_loaded": ...}`, answers before the index is built |
+| `GET /api/stats` | book, chapter, chunk and vocabulary counts |
+| `POST /api/ask` | `{"question": "...", "agent": true, "k": 5}` returns the answer, citations, latency, and either agent steps or retrieved sources with scores |
+
+The engine is built lazily on the first request that needs it: the books
+download from Project Gutenberg, then chunking and TF-IDF indexing take a
+few seconds. Questions are capped at 500 characters and `k` at 10.
+`render.yaml` describes a free Render web service running the same app,
+with `/api/health` as the health check. Free instances sleep when idle,
+so the first visit after a quiet spell can take up to a minute.
+
 ## Architecture
 
 ```mermaid
@@ -198,7 +218,10 @@ src/
   agent.py     hand-coded loop, rule-based planner, step logging
   cli.py       python -m src.cli "your question" (add --agent for the loop)
   evaluate.py  labelled evaluation, metrics and figures (python -m src.evaluate)
-tests/         loader, chunker, engine, tools, agent and evaluation tests
+  web.py       FastAPI web UI and JSON API (uvicorn src.web:app)
+tests/         loader, chunker, engine, tools, agent, evaluation and web tests
+static/        single-page web UI served by src/web.py
+render.yaml    free Render web service blueprint for the live demo
 eval/          labelled questions and measured results (JSON)
 docs/figures/  evaluation charts used in this README
 data/SOURCES.md  corpus sources and licences

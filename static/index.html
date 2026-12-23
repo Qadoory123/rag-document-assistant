@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Document Assistant</title>
+<style>
+  :root { color-scheme: light dark; --accent: #2563eb; --muted: #6b7280; --border: #d1d5db; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.55; }
+  main { max-width: 820px; margin: 0 auto; padding: 2rem 1rem 3rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 .4rem; }
+  .sub { color: var(--muted); margin: 0 0 1.4rem; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; }
+  input[type="text"] { flex: 1 1 320px; padding: .7rem .9rem; font-size: 1rem;
+    border: 1px solid var(--border); border-radius: .5rem; background: transparent; color: inherit; }
+  button { padding: .7rem 1.2rem; font-size: 1rem; border: 0; border-radius: .5rem;
+    background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: .7rem; }
+  .examples { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .9rem; }
+  .chip { background: transparent; color: var(--accent); border: 1px solid var(--accent);
+    border-radius: 999px; padding: .3rem .75rem; font-size: .88rem; }
+  .card { border: 1px solid var(--border); border-radius: .7rem; padding: 1rem 1.1rem; margin-top: 1.2rem; }
+  .card h2 { font-size: 1rem; margin: 0 0 .5rem; }
+  .answer { white-space: pre-wrap; margin: 0; }
+  .meta { color: var(--muted); font-size: .88rem; margin-top: .7rem; }
+  ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+  details { margin-top: .6rem; }
+  summary { cursor: pointer; color: var(--accent); }
+  .source { border-top: 1px solid var(--border); padding: .6rem 0; }
+  .source:first-of-type { border-top: 0; }
+  .score { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .88rem; }
+  .passage { color: var(--muted); font-size: .93rem; white-space: pre-wrap; margin: .3rem 0 0; }
+  .step { margin: .5rem 0; }
+  .step code { font-size: .9rem; }
+  .reason { color: var(--muted); font-size: .9rem; }
+  .error { color: #dc2626; }
+  footer { color: var(--muted); font-size: .88rem; margin-top: 2rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>RAG Document Assistant</h1>
+  <p class="sub">Ask questions over three public domain books:
+    <em>Alice's Adventures in Wonderland</em>, <em>The Time Machine</em> and
+    <em>Frankenstein</em>. Retrieval is TF-IDF, answers are quoted from the
+    books with citations, and agent mode runs a hand-coded loop that routes
+    requests to tools. No paid API is used.</p>
+
+  <form id="ask-form">
+    <input id="question" type="text" maxlength="500" autocomplete="off"
+      placeholder="Why does Alice follow the White Rabbit?" aria-label="Your question">
+    <button id="submit" type="submit">Ask</button>
+  </form>
+  <div class="row">
+    <label><input type="checkbox" id="agent" checked> Agent mode (tools and step log)</label>
+    <span class="meta" id="stats"></span>
+  </div>
+  <div class="examples" id="examples"></div>
+
+  <section id="result" aria-live="polite"></section>
+
+  <footer>
+    Measured on a labelled set of 30 questions: the chapter with the answer
+    is in the top 5 results 86.7% of the time, and every answer carries a
+    citation. Known limit: questions the books cannot answer are not
+    reliably refused yet. Details and code:
+    <a href="https://github.com/Qadoory123/rag-document-assistant">github.com/Qadoory123/rag-document-assistant</a>.
+    API docs at <a href="/docs">/docs</a>.
+  </footer>
+</main>
+<script>
+const examples = [
+  "Why does Alice follow the White Rabbit down the rabbit hole?",
+  "What does the creature ask Frankenstein to make for him?",
+  "Who are the Morlocks and where do they live?",
+  "Summarise Frankenstein chapter 5",
+  "Why did Alice follow the White Rabbit, and calculate 191 + 234 + 543?"
+];
+const form = document.getElementById("ask-form");
+const input = document.getElementById("question");
+const button = document.getElementById("submit");
+const result = document.getElementById("result");
+
+const chipBox = document.getElementById("examples");
+examples.forEach(text => {
+  const chip = document.createElement("button");
+  chip.type = "button"; chip.className = "chip"; chip.textContent = text;
+  chip.onclick = () => { input.value = text; form.requestSubmit(); };
+  chipBox.appendChild(chip);
+});
+
+fetch("/api/stats").then(r => r.json()).then(s => {
+  document.getElementById("stats").textContent =
+    s.books + " books, " + s.chapters + " chapters, " + s.chunks + " chunks indexed";
+}).catch(() => {});
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function render(data) {
+  result.replaceChildren();
+  const card = el("div", "card");
+  card.appendChild(el("h2", "", "Answer"));
+  card.appendChild(el("p", "answer", data.answer));
+  if (data.citations && data.citations.length) {
+    const list = el("ul");
+    [...new Set(data.citations)].forEach(c => list.appendChild(el("li", "", c)));
+    card.appendChild(list);
+  }
+  card.appendChild(el("p", "meta",
+    data.mode + " mode, " + data.latency_ms + " ms" +
+    (data.abstained ? ", abstained: no passage was strong enough" : "")));
+  result.appendChild(card);
+
+  if (data.steps && data.steps.length) {
+    const steps = el("div", "card");
+    steps.appendChild(el("h2", "", "Agent steps"));
+    data.steps.forEach(step => {
+      const row = el("div", "step");
+      const args = Object.entries(step.arguments)
+        .map(([k, v]) => k + "=" + JSON.stringify(v)).join(", ");
+      row.appendChild(el("code", "", step.index + ". " + step.tool + "(" + args + ")"));
+      row.appendChild(el("div", "", (step.ok ? "ok" : "failed") + ", " +
+        step.latency_ms + " ms: " + step.summary));
+      row.appendChild(el("div", "reason", "reason: " + step.reason));
+      steps.appendChild(row);
+    });
+    result.appendChild(steps);
+  }
+
+  if (data.sources && data.sources.length) {
+    const sources = el("div", "card");
+    sources.appendChild(el("h2", "", "Retrieved passages"));
+    data.sources.forEach(source => {
+      const row = el("div", "source");
+      row.appendChild(el("div", "", source.citation));
+      row.appendChild(el("div", "score", "cosine score " + source.score));
+      const details = el("details");
+      details.appendChild(el("summary", "", "Show passage"));
+      details.appendChild(el("p", "passage", source.text));
+      row.appendChild(details);
+      sources.appendChild(row);
+    });
+    result.appendChild(sources);
+  }
+}
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const question = input.value.trim();
+  if (!question) return;
+  button.disabled = true;
+  button.textContent = "Asking...";
+  result.replaceChildren(el("p", "meta",
+    "Working. On a cold free instance the first answer can take up to a minute while the service wakes and builds its index."));
+  try {
+    const response = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: question,
+        agent: document.getElementById("agent").checked
+      })
+    });
+    if (!response.ok) throw new Error("request failed with status " + response.status);
+    render(await response.json());
+  } catch (error) {
+    result.replaceChildren(el("p", "error", "Something went wrong: " + error.message));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Ask";
+  }
+});
+</script>
+</body>
+</html>

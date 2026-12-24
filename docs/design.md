@@ -91,21 +91,21 @@ Why TF-IDF first:
 Optional dense retrieval: `sentence-transformers/all-MiniLM-L6-v2` is Apache
 2.0 licensed, about 22.7M parameters, 384-dimension embeddings, roughly 90 MB
 on disk, and runs on CPU. It is kept optional because it pulls in PyTorch,
-which is heavy for free hosting. If it is installed, the engine can use it
-alone or fuse its ranking with TF-IDF using reciprocal rank fusion. The
-the planned evaluation decides whether it earns its place; it is not assumed.
-
-A hand-coded BM25 ranker is also planned as a second baseline for evaluation,
-since it needs no extra dependencies and makes the comparison chart more
-interesting (TF-IDF vs BM25, and dense if available).
+which is heavy for free hosting. `src/index.py` includes a dense index
+behind `requirements-optional.txt`, but it was not evaluated and is not
+used by the demo, so no claim is made for it. TF-IDF is the only measured
+retriever.
 
 ### Answer generation
 
 Default: extractive. The composer picks the best sentences from the top
 chunks, stitches them into a short answer, and attaches a citation to every
 claim (book, chapter, chunk id). If the best retrieval score is below a
-threshold, it says it does not know instead of guessing. This abstention
-behaviour will be tested in evaluation with out-of-corpus questions.
+threshold (0.05), it says it does not know instead of guessing. Evaluation
+showed that threshold never actually triggers on the out-of-corpus set:
+the score distributions overlap too much for one threshold to separate
+answerable from unanswerable questions (see the README evaluation section).
+The threshold stayed at 0.05 rather than being tuned on 8 questions.
 
 Optional LLM hook: a small `Generator` interface with the extractive composer
 as the default implementation. A local model (for example via Ollama) or any
@@ -131,70 +131,88 @@ Hand-coded loop, no agent framework:
 
 ### Evaluation and figures
 
-- Labelled set of 30 questions, 10 per book, each with the chapter that
-  contains the answer, plus 5 out-of-corpus questions that should trigger
-  abstention.
-- Metrics: recall@1, recall@3, recall@5, mean reciprocal rank, median query
-  latency, and abstention accuracy on the out-of-corpus set.
-- Charts saved as PNGs for the README: recall@k by method (TF-IDF vs BM25,
-  plus dense if run), latency comparison, and chunk count per book.
+As built in `src/evaluate.py` (run `python -m src.evaluate`):
+
+- Labelled set of 38 questions in `eval/questions.json`: 30 in-corpus,
+  10 per book, each with the chapter that contains the answer evidence,
+  plus 8 out-of-corpus questions that should trigger abstention.
+- Metrics: Hit@1/3/5/10 at chapter level, mean reciprocal rank, top-1
+  book accuracy, expected-term recall in the extractive answer, citation
+  rate, abstention rates, an abstention threshold sweep, and query latency.
+- Charts saved as PNGs in `docs/figures/` for the README: Hit@k overall
+  and per book, best-score distributions for answerable vs unanswerable
+  questions, and the threshold trade-off. Per-question detail is in
+  `eval/results.json`.
 - Only measured numbers go in the README. If a method is not run, it is not
   claimed.
 
 ### Web UI, API, and hosting
 
-- FastAPI backend with `/ask`, `/search`, and `/stats` endpoints, plus a
-  single static HTML/CSS/JS page (no build step) showing the answer,
-  citations, and the agent step log.
-- Hosting: Render free web service is the first choice. It runs a plain
-  Python service for free and sleeps after about 15 minutes idle, which is
-  acceptable for a portfolio demo if the README says the first load can take
-  about a minute. Hugging Face Spaces was considered, but as of late 2026
-  creating a Gradio or Docker Space on free CPU hardware needs a paid PRO
-  plan, so it no longer fits the fully free constraint. This gets rechecked
-  before deploying.
+- FastAPI backend in `src/web.py` with `GET /` (the UI), `GET /api/health`,
+  `GET /api/stats`, and `POST /api/ask`, plus a single static HTML/CSS/JS
+  page in `static/index.html` (no build step, no external assets) showing
+  the answer, citations, retrieved passages, and the agent step log. The
+  engine is built lazily on the first request that needs it, so the health
+  check answers before the index exists.
+- Hosting: Render free web service, described by `render.yaml`, live at
+  https://rag-document-assistant-uyuv.onrender.com. It sleeps when idle,
+  so the first load after a quiet spell can take up to a minute; the README
+  says so. Hugging Face Spaces was considered, but as of late 2026 creating
+  a Gradio or Docker Space on free CPU hardware needs a paid PRO plan, so
+  it did not fit the fully free constraint.
 - Keeping the default stack to FastAPI plus scikit-learn (no PyTorch) is what
   makes the free tier viable, which is another reason dense embeddings stay
   optional.
 
-## Repo layout (planned)
+## Repo layout
 
 ```text
 rag-document-assistant/
   README.md
   LICENSE
-  requirements.txt
+  requirements.txt           runtime deps (scikit-learn, FastAPI, uvicorn)
+  requirements-dev.txt       pytest, matplotlib, httpx
+  requirements-optional.txt  MiniLM dense retrieval, unused by default
+  render.yaml                free Render web service blueprint
   data/
-    SOURCES.md          corpus sources and licences
-    raw/                downloaded books (gitignored)
+    SOURCES.md               corpus sources and licences
+    raw/                     downloaded books (gitignored)
   docs/
-    design.md           this file
+    design.md                this file
+    figures/                 evaluation charts used in the README
   src/
-    loader.py           download, clean, chapter split
-    chunker.py
-    index.py            TF-IDF (and optional dense) index
-    answer.py           extractive composer, Generator interface
-    agent.py            hand-coded loop and planner
-    tools.py
-    api.py              FastAPI app
+    loader.py                download, clean, chapter split
+    chunker.py               180-word chunks, 40-word overlap
+    index.py                 TF-IDF index (and optional dense index)
+    answer.py                extractive composer, Generator interface
+    engine.py                corpus to chunks to index to cited answer
+    tools.py                 search, expand, summarise, calculator, stats
+    agent.py                 hand-coded loop, planner, step logging
+    cli.py                   command line interface
+    evaluate.py              labelled evaluation, metrics and figures
+    web.py                   FastAPI web UI and JSON API
+  static/
+    index.html               single-page web UI
   eval/
-    questions.json      labelled evaluation set
-    run_eval.py
-    figures/            generated charts
-  web/
-    index.html
-  tests/
+    questions.json           labelled evaluation set
+    results.json             measured per-question results
+  tests/                     50 tests
 ```
 
-## Risks and open questions
+## Risks and known limits
 
-- Free hosting cold starts: the demo will be slow on first load after idle.
-  Mitigation: keep dependencies light, build the index at startup from the
-  downloaded texts (fast at this corpus size), and state the cold start in
-  the README.
+- Free hosting cold starts: the demo is slow on first load after idle.
+  Mitigations in place: light dependencies, lazy index build from the
+  downloaded texts (a few seconds at this corpus size), a health endpoint
+  that answers before the index exists, and the cold start stated in the
+  README.
 - Extractive answers read less fluently than LLM answers. That is the honest
   trade for zero cost and full citation grounding; the Generator interface
   leaves the upgrade path open.
+- Abstention does not work yet: at the 0.05 threshold, 0 of 8 out-of-corpus
+  questions are refused, and no single threshold fixes it without refusing
+  many answerable questions. A stronger signal than raw cosine score is
+  needed.
 - Chapter detection differs per book (Frankenstein uses letters plus
-  chapters). The loader needs per-book heading patterns, verified in the loader
-  by printing chapter counts per book.
+  chapters, The Time Machine has an epilogue). The loader uses per-book
+  heading patterns, covered by tests: 57 chapters detected in total.

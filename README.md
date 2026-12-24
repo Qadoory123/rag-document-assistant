@@ -10,12 +10,12 @@ TF-IDF by default, answers are composed extractively from retrieved passages,
 and an optional local embedding model or LLM can be plugged in later through
 a small interface.
 
-**Status: in progress, core engine, agent loop, evaluation and web UI working.**
 It downloads the books, chunks them, builds a TF-IDF index, answers
 questions with cited passages, and runs a hand-coded agent loop that routes
 requests to tools and logs every step, from the command line or the web UI.
 Retrieval and abstention have been measured on a labelled question set
-(below). Design notes are in [docs/design.md](docs/design.md).
+(below), including the parts that do not work well. Design notes are in
+[docs/design.md](docs/design.md).
 
 **Live demo:** https://rag-document-assistant-uyuv.onrender.com
 (free instance, so the first visit after a quiet spell can take up to a
@@ -48,7 +48,11 @@ Sources and licence notes are in [data/SOURCES.md](data/SOURCES.md).
 
 ## How to run
 
+Needs Python 3.10 or newer (developed and deployed on 3.12).
+
 ```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn src.web:app --reload   # web UI at http://127.0.0.1:8000, API docs at /docs
 python -m src.cli --stats
@@ -62,6 +66,14 @@ The first run downloads the three books from Project Gutenberg into
 `data/raw/` (gitignored, about 740 KB total). No API key is needed.
 Optional dense retrieval with MiniLM is behind
 `requirements-optional.txt` and is not used by default.
+
+Tests and evaluation need the dev dependencies:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest tests -q   # 50 tests
+python -m src.evaluate      # rewrites eval/results.json and docs/figures/
+```
 
 Example output (trimmed):
 
@@ -108,7 +120,7 @@ Tool errors are logged and reported instead of crashing: asking for a
 chapter that does not exist, or feeding the calculator code instead of
 arithmetic, both fail cleanly in the step log.
 
-## What works so far (measured)
+## Corpus and performance (measured)
 
 Measured on 21 and 22 December 2026 over the real downloaded corpus:
 
@@ -143,9 +155,16 @@ for matplotlib). Full per-question results are in
 
 ![Chapter-level retrieval hit rate](docs/figures/retrieval-hit-at-k.png)
 
-Alice retrieves best (Hit@3 100%), Frankenstein is in the middle
-(Hit@10 100% but Hit@1 only 50%), and The Time Machine is weakest
-(Hit@10 80%): its narration repeats phrases like "the Time Traveller"
+Per book (10 questions each):
+
+| Book | Hit@1 | Hit@3 | Hit@5 | Hit@10 | MRR |
+| --- | --- | --- | --- | --- | --- |
+| Alice's Adventures in Wonderland | 80% | 100% | 100% | 100% | 0.900 |
+| Frankenstein | 50% | 80% | 80% | 100% | 0.654 |
+| The Time Machine | 50% | 60% | 80% | 80% | 0.578 |
+
+Alice retrieves best, Frankenstein is in the middle, and The Time Machine
+is weakest: its narration repeats phrases like "the Time Traveller"
 across chapters, so TF-IDF often ranks the framing chapters above the
 chapter with the actual evidence.
 
@@ -164,7 +183,9 @@ signal than the raw cosine score.
 
 ![Abstention threshold trade-off](docs/figures/threshold-sweep.png)
 
-Other known limits: extractive answers quote sentences rather than
+## Limitations
+
+Extractive answers quote sentences rather than
 paraphrasing, so some answers are partial (the 55.6% expected-term
 figure), "Who are the Morlocks and where do they live?" retrieves action
 scenes instead of the explanation chapter, "How does Victor Frankenstein
@@ -195,15 +216,28 @@ so the first visit after a quiet spell can take up to a minute.
 
 ```mermaid
 flowchart LR
-    A[Public domain books] --> B[Loader and chunker]
-    B --> C[TF-IDF index]
-    Q[User question] --> D[Agent loop]
-    D -->|search_documents| C
-    D -->|summarise| E[Extractive summariser]
-    D -->|calculator| F[Safe calculator]
-    C --> G[Retrieved chunks]
-    G --> H[Answer with citations]
-    D --> H
+    subgraph Ingestion
+        A[Project Gutenberg books] --> B[Loader: strip header, split chapters]
+        B --> C[Chunker: 180 words, 40 overlap]
+        C --> D[TF-IDF index, 968 chunks]
+    end
+    subgraph Asking
+        Q[CLI or web UI question] --> E[Agent loop, max 5 steps, every step logged]
+        E -->|search_documents / expand_context| D
+        E -->|summarise_document| F[Extractive summariser]
+        E -->|calculator| G[Safe AST calculator]
+        E -->|corpus_stats| D
+        D --> H[Top-k chunks with scores]
+        H --> I[Extractive answer composer]
+        F --> J[Answer with citations]
+        G --> J
+        I --> J
+    end
+    subgraph Offline
+        K[38 labelled questions] --> L[src/evaluate.py]
+        L --> M[Metrics, results.json, figures]
+    end
+    D -.-> L
 ```
 
 Full design notes, including chunking parameters, the agent loop contract, and

@@ -45,9 +45,10 @@
   <h1>RAG Document Assistant</h1>
   <p class="sub">Ask questions over three public domain books:
     <em>Alice's Adventures in Wonderland</em>, <em>The Time Machine</em> and
-    <em>Frankenstein</em>. Retrieval is TF-IDF, answers are quoted from the
-    books with citations, and agent mode runs a hand-coded loop that routes
-    requests to tools. No paid API is used.</p>
+    <em>Frankenstein</em>. Retrieval is hybrid TF-IDF, BM25 and MiniLM
+    embeddings, answers are quoted from the books with citations, and agent
+    mode runs a hand-coded loop that routes requests to tools. Questions the
+    books cannot answer are refused. No paid API is used.</p>
 
   <form id="ask-form">
     <input id="question" type="text" maxlength="500" autocomplete="off"
@@ -58,15 +59,24 @@
     <label><input type="checkbox" id="agent" checked> Agent mode (tools and step log)</label>
     <span class="meta" id="stats"></span>
   </div>
+  <div class="row">
+    <label>Optional Groq API key for a phrased answer:
+      <input type="password" id="groq-key" autocomplete="off" size="28"
+        placeholder="gsk_... (yours, never stored)"></label>
+    <span class="meta">Sent only with your question to phrase the answer from
+      the retrieved passages. Without a key the answer is quoted directly.</span>
+  </div>
   <div class="examples" id="examples"></div>
 
   <section id="result" aria-live="polite"></section>
 
   <footer>
-    Measured on a labelled set of 30 questions: the chapter with the answer
-    is in the top 5 results 86.7% of the time, and every answer carries a
-    citation. Known limit: questions the books cannot answer are not
-    reliably refused yet. Details and code:
+    Hybrid TF-IDF, BM25 and MiniLM retrieval. Measured on labelled sets:
+    the chapter with the answer is in the top 5 results 93.3% of the time
+    on the original set and 86.7% on a held-out set, every answer carries
+    a citation, and far out-of-corpus questions are refused. Known limit:
+    near-miss questions about facts the books never state are mostly not
+    refused yet (1 of 8). Details and code:
     <a href="https://github.com/Qadoory123/rag-document-assistant">github.com/Qadoory123/rag-document-assistant</a>.
     API docs at <a href="/docs">/docs</a>.
   </footer>
@@ -115,7 +125,10 @@ function render(data) {
     card.appendChild(list);
   }
   card.appendChild(el("p", "meta",
-    data.mode + " mode, " + data.latency_ms + " ms" +
+    data.mode + " mode, " + (data.answer_mode || "extractive") + " answer, " +
+    data.latency_ms + " ms" +
+    (data.answerability !== null && data.answerability !== undefined
+      ? ", answerability " + data.answerability : "") +
     (data.abstained ? ", abstained: no passage was strong enough" : "")));
   result.appendChild(card);
 
@@ -141,7 +154,11 @@ function render(data) {
     data.sources.forEach(source => {
       const row = el("div", "source");
       row.appendChild(el("div", "", source.citation));
-      row.appendChild(el("div", "score", "cosine score " + source.score));
+      row.appendChild(el("div", "score",
+        "fused score " + source.score +
+        (source.dense_score !== null && source.dense_score !== undefined
+          ? ", embedding " + source.dense_score : "") +
+        ", tf-idf " + source.tfidf_score + ", bm25 " + source.bm25_score));
       const details = el("details");
       details.appendChild(el("summary", "", "Show passage"));
       details.appendChild(el("p", "passage", source.text));
@@ -166,7 +183,8 @@ form.addEventListener("submit", async event => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         question: question,
-        agent: document.getElementById("agent").checked
+        agent: document.getElementById("agent").checked,
+        groq_api_key: document.getElementById("groq-key").value.trim() || null
       })
     });
     if (!response.ok) throw new Error("request failed with status " + response.status);

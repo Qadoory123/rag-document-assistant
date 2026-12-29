@@ -1,0 +1,452 @@
+{
+  "description": "Held-out labelled questions written after the original evaluation set, to check that improvements generalise instead of fitting the first set. Same format as questions.json: in-corpus questions name the book and chapter(s) where the answer evidence appears, out-of-corpus questions should trigger abstention. Do not tune thresholds or weights against this set.",
+  "questions": [
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter VI"
+      ],
+      "expected_terms": [
+        "pig",
+        "baby"
+      ],
+      "id": "alice-h01",
+      "question": "What does the Duchess's baby turn into while Alice is holding it?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter IV"
+      ],
+      "expected_terms": [
+        "bill",
+        "chimney"
+      ],
+      "id": "alice-h02",
+      "question": "Who is sent down the chimney of the White Rabbit's house and what happens to him?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter V"
+      ],
+      "expected_terms": [
+        "pigeon",
+        "serpent",
+        "eggs"
+      ],
+      "id": "alice-h03",
+      "question": "Why does the Pigeon accuse Alice of being a serpent looking for eggs?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter VII"
+      ],
+      "expected_terms": [
+        "dormouse",
+        "treacle"
+      ],
+      "id": "alice-h04",
+      "question": "What story does the Dormouse tell about three sisters living in a treacle well?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter VII"
+      ],
+      "expected_terms": [
+        "watch",
+        "butter"
+      ],
+      "id": "alice-h05",
+      "question": "What is wrong with the March Hare's watch after butter was put in it?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter VIII"
+      ],
+      "expected_terms": [
+        "grin",
+        "executioner"
+      ],
+      "id": "alice-h06",
+      "question": "Why can the executioner not cut off the Cheshire Cat's head?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter IX"
+      ],
+      "expected_terms": [
+        "education",
+        "sea"
+      ],
+      "id": "alice-h07",
+      "question": "What does the Mock Turtle say about his education under the sea?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter IX"
+      ],
+      "expected_terms": [
+        "moral",
+        "mustard"
+      ],
+      "id": "alice-h08",
+      "question": "What moral does the Duchess draw from mustard and flamingos?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter XII"
+      ],
+      "expected_terms": [
+        "pack of cards"
+      ],
+      "id": "alice-h09",
+      "question": "What does Alice shout at the court when she grows to her full size at the trial?"
+    },
+    {
+      "book": "Alice's Adventures in Wonderland",
+      "chapters": [
+        "Chapter II"
+      ],
+      "expected_terms": [
+        "gloves",
+        "fan"
+      ],
+      "id": "alice-h10",
+      "question": "What does the White Rabbit drop as he hurries away from Alice in the hall?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter I"
+      ],
+      "expected_terms": [
+        "medical man",
+        "dinner"
+      ],
+      "id": "time-h01",
+      "question": "Who is at the dinner where the Time Traveller first explains his theory?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter II"
+      ],
+      "expected_terms": [
+        "model",
+        "vanished"
+      ],
+      "id": "time-h02",
+      "question": "What happens to the small model machine when its lever is pressed at dinner?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter III"
+      ],
+      "expected_terms": [
+        "dinner",
+        "limping"
+      ],
+      "id": "time-h03",
+      "question": "In what state does the Time Traveller return to his guests a week later?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter IV"
+      ],
+      "expected_terms": [
+        "sun",
+        "moon"
+      ],
+      "id": "time-h04",
+      "question": "What does the Time Traveller see happening to the sun and moon as he travels forward?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter V"
+      ],
+      "expected_terms": [
+        "fruit",
+        "hall"
+      ],
+      "id": "time-h05",
+      "question": "What do the Eloi eat in the great hall in the Golden Age?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter VII"
+      ],
+      "expected_terms": [
+        "machine",
+        "sphinx"
+      ],
+      "id": "time-h06",
+      "question": "What shock does the Time Traveller get when he returns to the White Sphinx pedestal?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter VIII"
+      ],
+      "expected_terms": [
+        "capitalist",
+        "labourer"
+      ],
+      "id": "time-h07",
+      "question": "What theory does the Time Traveller form about capitalists, labourers, Eloi and Morlocks?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter IX",
+        "Chapter X"
+      ],
+      "expected_terms": [
+        "morlocks",
+        "meat"
+      ],
+      "id": "time-h08",
+      "question": "What horrifying food source do the Morlocks use, as the Traveller discovers?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter XII"
+      ],
+      "expected_terms": [
+        "fire",
+        "weena"
+      ],
+      "id": "time-h09",
+      "question": "How does Weena die in the forest fire?"
+    },
+    {
+      "book": "The Time Machine",
+      "chapters": [
+        "Chapter XV",
+        "Chapter XVI"
+      ],
+      "expected_terms": [
+        "flowers"
+      ],
+      "id": "time-h10",
+      "question": "What proof does the Time Traveller bring back in his pocket from the future?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Letter 1"
+      ],
+      "expected_terms": [
+        "margaret",
+        "sister"
+      ],
+      "id": "frank-h01",
+      "question": "To whom is Robert Walton writing his letters, and what is she to him?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 1"
+      ],
+      "expected_terms": [
+        "elizabeth",
+        "priest"
+      ],
+      "id": "frank-h02",
+      "question": "How did Elizabeth come to live with the Frankenstein family?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 2"
+      ],
+      "expected_terms": [
+        "thunderstorm",
+        "agrippa"
+      ],
+      "id": "frank-h03",
+      "question": "What does young Victor see lightning do to a tree, and which old authors had he been reading?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 5",
+        "Chapter 6"
+      ],
+      "expected_terms": [
+        "clerval",
+        "fever"
+      ],
+      "id": "frank-h04",
+      "question": "Who nurses Victor through his fever after the creature comes to life?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 8"
+      ],
+      "expected_terms": [
+        "justine",
+        "confessed"
+      ],
+      "id": "frank-h05",
+      "question": "Why does Justine confess to a murder she did not commit, and what happens to her?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 16"
+      ],
+      "expected_terms": [
+        "girl",
+        "fired"
+      ],
+      "id": "frank-h06",
+      "question": "What happens after the creature rescues a young girl from drowning?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 17"
+      ],
+      "expected_terms": [
+        "consent",
+        "companion"
+      ],
+      "id": "frank-h07",
+      "question": "Does Victor agree to make the creature a companion, and on what condition?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 19"
+      ],
+      "expected_terms": [
+        "oxford",
+        "clerval"
+      ],
+      "id": "frank-h08",
+      "question": "Which English university town do Victor and Clerval visit on their tour?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 21"
+      ],
+      "expected_terms": [
+        "ireland",
+        "clerval"
+      ],
+      "id": "frank-h09",
+      "question": "Why is Victor arrested in Ireland, and whose body is he shown?"
+    },
+    {
+      "book": "Frankenstein",
+      "chapters": [
+        "Chapter 23",
+        "Chapter 24"
+      ],
+      "expected_terms": [
+        "father",
+        "died"
+      ],
+      "id": "frank-h10",
+      "question": "What happens to Victor's father after Elizabeth's death?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h01",
+      "question": "What is the capital of Japan?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h02",
+      "question": "Who painted the Mona Lisa?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h03",
+      "question": "At what temperature does water boil at sea level?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h04",
+      "question": "In what year did the Second World War end?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h05",
+      "question": "What does the mitochondria do inside a cell?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h06",
+      "question": "How is mortgage interest calculated on a house loan?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h07",
+      "question": "Who won the football World Cup in 2022?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h08",
+      "question": "What is the chemical symbol for gold?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h09",
+      "question": "How do I change a flat tyre on a car?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h10",
+      "question": "Which planet is the largest in the solar system?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h11",
+      "question": "Who wrote Pride and Prejudice?"
+    },
+    {
+      "book": null,
+      "chapters": [],
+      "expected_terms": [],
+      "id": "ooc-h12",
+      "question": "What is the speed of light in a vacuum?"
+    }
+  ]
+}

@@ -26,8 +26,14 @@ Notes:
 
 ## Models and libraries
 
-- Default retrieval uses scikit-learn TF-IDF (BSD-3-Clause). No model
-  download, no API key.
-- Optional dense retrieval uses `sentence-transformers/all-MiniLM-L6-v2`
-  (Apache 2.0, 384-dimension embeddings, about 90 MB). It is only used if
-  installed; see `docs/design.md`.
+- Retrieval combines scikit-learn TF-IDF (BSD-3-Clause), a BM25
+  implementation in this repo, and MiniLM embeddings.
+- Dense retrieval uses `sentence-transformers/all-MiniLM-L6-v2`
+  (Apache 2.0, 384-dimension embeddings). The quantised ONNX model
+  (about 23 MB) downloads from Hugging Face on first use into a local
+  cache. Precomputed chunk embeddings are stored in
+  `data/embeddings.npz` (about 0.7 MB). If the model cannot load,
+  retrieval falls back to TF-IDF plus BM25.
+- The optional phrased-answer layer calls Groq only when a visitor
+  supplies their own API key for that request. No key is stored in
+  this repo or in the hosting environment.

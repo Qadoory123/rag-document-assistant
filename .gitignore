@@ -5,11 +5,16 @@ data/raw/
 *.pkl
 index/
 
-# Python
+# Python and test tooling
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
 
 # Secrets and local config
 .env

@@ -1,2 +1,3 @@
-# Optional dense retrieval (MiniLM). Not needed for the default TF-IDF path.
+# Optional local comparison only. The deployed dense path uses ONNX
+# Runtime from requirements.txt and does not need PyTorch.
 sentence-transformers>=2.2

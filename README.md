@@ -1,41 +1,40 @@
 # RAG Document Assistant
 
 A retrieval-augmented generation (RAG) document assistant with a hand-coded
-agent loop. It answers questions over a small set of public domain books,
-shows the passages it used as citations, and can call simple tools such as a
-calculator and a document summariser.
+agent loop. It answers questions over three public domain books, shows the
+passages it used as citations, refuses questions the books cannot answer,
+and can call simple tools such as a calculator and a document summariser.
 
-Everything runs locally and for free. There is no paid API key: retrieval is
-TF-IDF by default, answers are composed extractively from retrieved passages,
-and an optional local embedding model or LLM can be plugged in later through
-a small interface.
-
-It downloads the books, chunks them, builds a TF-IDF index, answers
-questions with cited passages, and runs a hand-coded agent loop that routes
-requests to tools and logs every step, from the command line or the web UI.
-Retrieval and abstention have been measured on a labelled question set
-(below), including the parts that do not work well. Design notes are in
-[docs/design.md](docs/design.md).
+Retrieval is hybrid: TF-IDF, stemmed BM25, and MiniLM sentence embeddings
+run through ONNX Runtime are fused with reciprocal rank fusion, then the
+top results are diversified across chapters. Answers are extractive and
+cited by default, so no API key is needed. A visitor can optionally supply
+their own Groq key for one phrased answer grounded in the retrieved
+passages, with the extractive answer as fallback.
 
 **Live demo:** https://rag-document-assistant-uyuv.onrender.com
 (free instance, so the first visit after a quiet spell can take up to a
 minute while it wakes up).
 
+Design notes are in [docs/design.md](docs/design.md).
+
 ## Why this project
 
-The idea comes from an AI engineering roadmap by @volkan.js: first build with
-RAG and tools, then code your own agent loop instead of relying on a framework.
-This repo does both in one small, readable codebase:
+The idea comes from an AI engineering roadmap by @volkan.js: first build
+with RAG and tools, then code your own agent loop instead of relying on a
+framework. This repo does both in one small, readable codebase:
 
 1. Ingest documents, split them into chunks, and index them.
-2. Retrieve the most relevant chunks for a question.
-3. Run a hand-coded agent loop that decides which tool to call
-   (search, summarise, calculate), logs every step, and answers with citations.
+2. Retrieve the most relevant chunks for a question with three signals.
+3. Check whether the evidence can answer the question at all.
+4. Run a hand-coded agent loop that decides which tool to call
+   (search, summarise, calculate), logs every step, and answers with
+   citations.
 
 ## Knowledge base
 
-Three public domain books from Project Gutenberg, downloaded by a script at
-setup time rather than committed to this repo:
+Three public domain books from Project Gutenberg, downloaded by a script
+at setup time rather than committed to this repo:
 
 | Book | Author | Project Gutenberg |
 | --- | --- | --- |
@@ -44,7 +43,58 @@ setup time rather than committed to this repo:
 | Frankenstein | Mary Shelley | [#84](https://www.gutenberg.org/ebooks/84) |
 
 Sources and licence notes are in [data/SOURCES.md](data/SOURCES.md).
+Measured corpus: 57 chapters and 968 chunks of 180 words with 40 words of
+overlap (Alice 191, The Time Machine 234, Frankenstein 543).
 
+## How retrieval works
+
+Three rankings of the same 968 chunks are fused with equal-weight
+reciprocal rank fusion (k=60, depth 50):
+
+- TF-IDF cosine, word 1-2 grams, English stop words, sublinear term
+  frequency (scikit-learn).
+- BM25 over lightly stemmed tokens, implemented in `src/index.py`, so
+  word forms match ("capitalists" finds "capitalist").
+- Dense embeddings from `sentence-transformers/all-MiniLM-L6-v2`
+  (Apache 2.0, 384 dimensions). Chunk embeddings are precomputed and
+  shipped in `data/embeddings.npz` (about 0.7 MB), so the live instance
+  only encodes the question. The quantised ONNX model (about 23 MB)
+  downloads to a local cache on first use. If it cannot load, retrieval
+  falls back to the two lexical signals and keeps working.
+
+A greedy chapter-diversification step then penalises repeat chunks from
+the same chapter, so neighbouring passages do not crowd out the chapter
+that answers the question. This raised Hit@5 and MRR on both labelled
+sets.
+
+Alternatives measured and rejected: a cross-encoder reranker
+(`cross-encoder/ms-marco-MiniLM-L6-v2`, quantised ONNX) ranked worse than
+the fusion on both sets and took about 2.8 seconds per query on a small
+CPU. Static Model2Vec embeddings and LSA also ranked below MiniLM in the
+fusion. Character TF-IDF had good Hit@1 on held-out questions but weaker
+Hit@5 and higher latency.
+
+## Answering and abstention
+
+The default answer quotes the best matching sentences from the retrieved
+chunks, each with a citation (book, chapter, chunk id). Before answering,
+an answerability check estimates whether the books can answer the
+question. It is a small logistic model over evidence features: TF-IDF
+score and gap, IDF-weighted query-term coverage in the top chunks,
+out-of-vocabulary mass, absent capitalised entities, normalised BM25
+strength, signal agreement, and dense similarity. A year or number that
+never appears in the corpus is refused directly. The weights were trained
+on the original 38-question set and are stored as inspectable constants
+in `src/answerability.py`. Questions scoring below 0.35 probability are
+refused instead of answered from topical passages.
+
+With a visitor-supplied Groq key, `openai/gpt-oss-20b` phrases the answer
+from the top five retrieved passages only, one model call per uncached
+question. Replies with no citation marker, invented citation numbers, or
+a "passages do not answer" response are rejected and the extractive
+answer is used. The key is forwarded only to `api.groq.com` for that
+request. It is never stored, logged, or put in a cache key, and no owner
+key exists in the repo or hosting environment.
 
 ## How to run
 
@@ -56,161 +106,161 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn src.web:app --reload   # web UI at http://127.0.0.1:8000, API docs at /docs
 python -m src.cli --stats
-python -m src.cli "What does the creature ask Frankenstein to make for him?"
 python -m src.cli "Why does Alice follow the White Rabbit down the rabbit hole?"
+python -m src.cli "What is the capital of France?"
 python -m src.cli --agent "Summarise Frankenstein chapter 5"
 python -m src.cli --agent "Why did Alice follow the White Rabbit, and calculate 191 + 234 + 543?"
 ```
 
 The first run downloads the three books from Project Gutenberg into
-`data/raw/` (gitignored, about 740 KB total). No API key is needed.
-Optional dense retrieval with MiniLM is behind
-`requirements-optional.txt` and is not used by default.
+`data/raw/` (gitignored, about 740 KB total) and the quantised MiniLM
+model into a local cache. No API key is needed. To regenerate the shipped
+chunk embeddings after changing the corpus or chunking, run
+`python -m src.build_embeddings`.
 
 Tests and evaluation need the dev dependencies:
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest tests -q   # 50 tests
+python -m pytest tests -q   # 61 tests
 python -m src.evaluate      # rewrites eval/results.json and docs/figures/
-```
-
-Example output (trimmed):
-
-```text
-What I ask of you is reasonable and moderate; I demand a creature of
-another sex, but as hideous as myself... (Frankenstein, Chapter 17
-[frankenstein:chapter-17:003])
-
-Retrieved 5 chunks in 6.7 ms:
-  0.102  Frankenstein, Chapter 24 [frankenstein:chapter-24:047]
-  0.101  Frankenstein, Chapter 17 [frankenstein:chapter-17:003]
 ```
 
 ## Agent loop and tools
 
-With `--agent`, a hand-coded loop plans and executes tool calls instead of
-going straight to retrieval. There is no agent framework and no LLM in the
-default path: a transparent rule-based planner routes each request, the
-loop runs at most 5 steps, and every step is logged with its tool,
-arguments, reason, result summary and latency.
+With `--agent`, a hand-coded loop plans and executes tool calls instead
+of going straight to retrieval. There is no agent framework: a
+transparent rule-based planner routes each request, the loop runs at most
+5 steps, and every step is logged with its tool, arguments, reason,
+result summary and latency.
 
 Tools: `search_documents`, `expand_context` (neighbouring chunks around a
 result), `summarise_document` (a book or one chapter, extractive with
 citations), `calculator` (safe arithmetic parsed with the `ast` module,
 never `eval`), and `corpus_stats`. Compound requests queue several tools
-in order, and weak retrieval (top score under 0.12) triggers one context
-expansion before answering.
-
-Real example, run on 22 December 2026:
-
-```text
-$ python -m src.cli --agent "Why did Alice follow the White Rabbit, and calculate 191 + 234 + 543?"
-... cited answer about the Rabbit ...
-191 + 234 + 543 = 968
-
-Agent steps (4.2 ms total):
-1. search_documents(query='Why did Alice follow the White Rabbit', k=5) [ok, 1.7 ms] 5 chunks, best 0.173 (Alice's Adventures in Wonderland, Chapter I, Down the Rabbit-Hole [alice-s-adventures-in-wonderland:chapter-i:000])
-   reason: question needs evidence from the books
-2. calculator(expression='191 + 234 + 543') [ok, 0.1 ms] 191 + 234 + 543 = 968
-   reason: request contains an arithmetic expression
-```
+in order. When the answerability probability is below 0.65 but still
+answerable, the agent expands context around the best chunk before
+answering.
 
 Tool errors are logged and reported instead of crashing: asking for a
 chapter that does not exist, or feeding the calculator code instead of
 arithmetic, both fail cleanly in the step log.
 
-## Corpus and performance (measured)
-
-Measured on 21 and 22 December 2026 over the real downloaded corpus:
-
-| Measure | Result |
-| --- | --- |
-| Chapters detected | 57 (Alice 12, The Time Machine 17 incl. Epilogue, Frankenstein 28 incl. 4 letters) |
-| Chunks (180 words, 40 overlap) | 968 (Alice 191, The Time Machine 234, Frankenstein 543) |
-| TF-IDF vocabulary (1-2 grams) | 60,109 terms |
-| Index build (load, chunk, TF-IDF) | about 3.4 s |
-| Query latency, median of 7 sample questions | 5.5 ms |
-| Tests | 50 passed (`python -m pytest tests -q`, needs `requirements-dev.txt`) |
-
 ## Evaluation (measured)
 
-A hand-labelled set of 38 questions in [eval/questions.json](eval/questions.json):
-30 in-corpus questions (10 per book, each labelled with the chapter where
-the answer evidence appears) and 8 out-of-corpus questions that should be
-refused. Run it with `python -m src.evaluate` (needs `requirements-dev.txt`
-for matplotlib). Full per-question results are in
-[eval/results.json](eval/results.json). Measured 22 December 2026:
+Three labelled sets, all in `eval/`:
 
-| Measure | Result |
-| --- | --- |
-| Hit@1 / Hit@3 / Hit@5 / Hit@10 (expected chapter retrieved) | 60.0% / 80.0% / 86.7% / 93.3% |
-| Mean reciprocal rank | 0.711 |
-| Top-1 book accuracy | 100% (30/30) |
-| Expected terms present in the extractive answer | 55.6% on average |
-| Answers carrying a citation | 100% of answered questions |
-| In-corpus questions wrongly refused | 0% |
-| Out-of-corpus questions correctly refused | 0% (0/8, see below) |
-| Query latency, median / p95 over 38 questions | 3.5 ms / 3.7 ms |
+- Original set, 38 questions: 30 in-corpus (10 per book, labelled with
+  the chapter holding the answer evidence) and 8 out-of-corpus.
+- Held-out set, 42 questions: 30 in-corpus and 12 out-of-corpus, written
+  before the new retrieval stack was tuned. It was not used to train the
+  answerability model. Candidate stacks were compared on both sets, so
+  it is a generalisation check, not a fully untouched test set.
+- Near-miss set, 8 questions: the entity is in the books but the asked
+  fact is absent, for example Alice's surname and the creature's name.
+
+Run `python -m src.evaluate` to reproduce. Full per-question results are
+in [eval/results.json](eval/results.json). Measured 29 December 2026:
+
+| Measure | Original set | Held-out set |
+| --- | --- | --- |
+| Hit@1 / Hit@3 / Hit@5 / Hit@10 | 73.3% / 90.0% / 93.3% / 96.7% | 56.7% / 80.0% / 86.7% / 90.0% |
+| Hit@5 Wilson 95% interval | 78.7% to 98.2% | 70.3% to 94.7% |
+| Mean reciprocal rank | 0.813 | 0.697 |
+| Top-1 book accuracy | 100% (30/30) | 96.7% (29/30) |
+| Expected terms present in the extractive answer | 56.7% on average | 56.7% on average |
+| Answers carrying a citation | 100% of answered questions | 100% of answered questions |
+| In-corpus questions wrongly refused | 0% | 0% |
+| Out-of-corpus questions correctly refused | 100% (8/8) | 100% (12/12) |
+| Query latency, median / p95 | 96.9 ms / 173.3 ms | 107.6 ms / 183.1 ms |
+
+Near-miss questions are the honest weak spot: only 1 of 8 is refused.
+The other 7 get topical but non-answering passages, because the entity
+and vocabulary really are in the books. Far out-of-corpus questions are
+refused reliably on these sets, near-miss questions are not.
+
+For comparison, the previous TF-IDF-only system measured Hit@5 86.7% and
+MRR 0.711 on the original set, Hit@5 80.0% and MRR 0.547 on the held-out
+set, and refused 0 of 8 out-of-corpus questions. The trade-off is
+latency: median query time rose from about 3.5 ms to about 100 ms
+because each question is encoded by the embedding model. Index build
+including model load took about 14.7 seconds locally.
 
 ![Chapter-level retrieval hit rate](docs/figures/retrieval-hit-at-k.png)
 
-Per book (10 questions each):
+Per book, original set (10 questions each):
+
+| Book | Hit@1 | Hit@3 | Hit@5 | Hit@10 | MRR |
+| --- | --- | --- | --- | --- | --- |
+| Alice's Adventures in Wonderland | 100% | 100% | 100% | 100% | 1.000 |
+| Frankenstein | 60% | 90% | 100% | 100% | 0.725 |
+| The Time Machine | 60% | 80% | 80% | 90% | 0.714 |
+
+Per book, held-out set (10 questions each):
 
 | Book | Hit@1 | Hit@3 | Hit@5 | Hit@10 | MRR |
 | --- | --- | --- | --- | --- | --- |
 | Alice's Adventures in Wonderland | 80% | 100% | 100% | 100% | 0.900 |
-| Frankenstein | 50% | 80% | 80% | 100% | 0.654 |
-| The Time Machine | 50% | 60% | 80% | 80% | 0.578 |
+| Frankenstein | 20% | 50% | 70% | 80% | 0.389 |
+| The Time Machine | 70% | 90% | 90% | 90% | 0.800 |
 
-Alice retrieves best, Frankenstein is in the middle, and The Time Machine
-is weakest: its narration repeats phrases like "the Time Traveller"
-across chapters, so TF-IDF often ranks the framing chapters above the
-chapter with the actual evidence.
+Frankenstein held-out questions are the hardest. Several ask about
+letters and family history, where similar names and repeated narration
+rank framing passages above the evidence chapter. Hard questions with
+rank missing or worse than 5 are listed per set in `eval/results.json`.
 
-The honest failure is abstention. At the current threshold (best chunk
-score below 0.05), none of the 8 out-of-corpus questions is refused:
-"What is the capital of France?" still returns Alice's "London is the
-capital of Paris" joke, and "How do I bake a loaf of sourdough bread?"
-matches Frankenstein's stolen loaf. The score distributions overlap too
-much for one threshold to fix it. Refusing all 8 would need a threshold
-near 0.12, which would also refuse about 37% of answerable questions.
-The threshold is left at 0.05 and the trade-off is documented rather
-than tuned away on 8 questions; better abstention needs a stronger
-signal than the raw cosine score.
+![Answerability probability for answerable and unanswerable questions](docs/figures/score-distribution.png)
 
-![Retrieval scores for answerable and unanswerable questions](docs/figures/score-distribution.png)
-
-![Abstention threshold trade-off](docs/figures/threshold-sweep.png)
+![Refusal threshold trade-off](docs/figures/threshold-sweep.png)
 
 ## Limitations
 
-Extractive answers quote sentences rather than
-paraphrasing, so some answers are partial (the 55.6% expected-term
-figure), "Who are the Morlocks and where do they live?" retrieves action
-scenes instead of the explanation chapter, "How does Victor Frankenstein
-bring his creature to life?" gets weak passages because the novel itself
-never explains the method, and whole-book summaries are extractive
-sentence picks, so they read as highlights rather than a fluent synopsis.
+- Near-miss abstention is weak: 1 of 8 refused. Do not treat a cited
+  answer as proof the books contain the asked fact.
+- Extractive answers quote sentences rather than paraphrasing, so some
+  answers are partial (the 56.7% expected-term figure). Whole-book
+  summaries are extractive sentence picks, so they read as highlights
+  rather than a fluent synopsis.
+- "How does Victor Frankenstein bring his creature to life?" gets weak
+  passages because the novel itself never explains the method.
+- The labelled sets are small, so the Wilson intervals above are wide.
+  Chapter-level labels also reward retrieving the right chapter, not
+  necessarily the exact answering sentence.
+- The optional LLM layer can phrase a wrong-chapter retrieval fluently.
+  Citation validation checks markers exist and point at real chunks. It
+  cannot prove every claim is supported.
+- Free hosting sleeps when idle and the first engine build downloads the
+  books and embedding model, so a cold start can take up to a minute.
 
 ## Web UI and API
 
 `src/web.py` is a small FastAPI app serving a single-page interface
-(`static/index.html`, no build step and no external assets) plus a JSON API:
+(`static/index.html`, no build step and no external assets) plus a JSON
+API:
 
 | Route | What it does |
 | --- | --- |
-| `GET /` | the web UI: ask a question, toggle agent mode, see citations, retrieved passages and the agent step log |
+| `GET /` | the web UI: ask a question, toggle agent mode, optional visitor Groq key field, citations, retrieved passages and the agent step log |
 | `GET /api/health` | `{"status": "ok", "engine_loaded": ...}`, answers before the index is built |
-| `GET /api/stats` | book, chapter, chunk and vocabulary counts |
-| `POST /api/ask` | `{"question": "...", "agent": true, "k": 5}` returns the answer, citations, latency, and either agent steps or retrieved sources with scores |
+| `GET /api/stats` | book, chapter, chunk and vocabulary counts, plus whether dense retrieval loaded |
+| `POST /api/ask` | `{"question": "...", "agent": true, "k": 5}` returns the answer, answer mode, citations, answerability, latency, and either agent steps or retrieved sources with per-signal scores. Add `"groq_api_key"` for one phrased answer with your own key. |
 
-The engine is built lazily on the first request that needs it: the books
-download from Project Gutenberg, then chunking and TF-IDF indexing take a
-few seconds. Questions are capped at 500 characters and `k` at 10.
-`render.yaml` describes a free Render web service running the same app,
-with `/api/health` as the health check. Free instances sleep when idle,
-so the first visit after a quiet spell can take up to a minute.
+The engine is built lazily on the first request that needs it. Questions
+are capped at 500 characters and `k` at 10. `render.yaml` describes a
+free Render web service running the same app, with `/api/health` as the
+health check.
+
+## Quality checks
+
+GitHub Actions runs on every push and pull request, free for this public
+repo:
+
+- Ruff lint on `src/` and `tests/`.
+- 61 tests on Python 3.10 and 3.12, including Hypothesis property tests
+  for score bounds and answerability probability bounds, with a 70%
+  coverage gate (measured 77%).
+- Bandit security scan and pip-audit dependency audit.
+- Dependabot updates for pip and GitHub Actions.
 
 ## Architecture
 
@@ -219,55 +269,62 @@ flowchart LR
     subgraph Ingestion
         A[Project Gutenberg books] --> B[Loader: strip header, split chapters]
         B --> C[Chunker: 180 words, 40 overlap]
-        C --> D[TF-IDF index, 968 chunks]
+        C --> D[TF-IDF index]
+        C --> E[Stemmed BM25 index]
+        C --> F[Precomputed MiniLM embeddings]
     end
     subgraph Asking
-        Q[CLI or web UI question] --> E[Agent loop, max 5 steps, every step logged]
-        E -->|search_documents / expand_context| D
-        E -->|summarise_document| F[Extractive summariser]
-        E -->|calculator| G[Safe AST calculator]
-        E -->|corpus_stats| D
-        D --> H[Top-k chunks with scores]
-        H --> I[Extractive answer composer]
-        F --> J[Answer with citations]
-        G --> J
-        I --> J
+        Q[CLI or web UI question] --> G[Agent loop, max 5 steps, every step logged]
+        G --> H[Reciprocal rank fusion]
+        D --> H
+        E --> H
+        F --> H
+        H --> I[Chapter diversification]
+        I --> J[Answerability check]
+        J -->|refuse| K[Say it does not know]
+        J -->|answer| L[Extractive cited answer]
+        L --> M[Optional visitor-key LLM phrasing]
+        G --> N[Calculator and summariser tools]
     end
     subgraph Offline
-        K[38 labelled questions] --> L[src/evaluate.py]
-        L --> M[Metrics, results.json, figures]
+        O[Original, held-out and near-miss sets] --> P[src/evaluate.py]
+        P --> R[Metrics, results.json, figures]
     end
-    D -.-> L
 ```
 
-Full design notes, including chunking parameters, the agent loop contract, and
-the evaluation plan, are in [docs/design.md](docs/design.md).
+Full design notes are in [docs/design.md](docs/design.md).
 
 ## Repo layout
 
 ```text
 src/
-  loader.py    download books, strip Gutenberg header/footer, split chapters
-  chunker.py   180-word chunks, 40-word overlap, sentence snapping
-  index.py     TF-IDF index (default) and optional MiniLM dense index
-  answer.py    extractive answer composer with citations, Generator hook
-  engine.py    corpus to chunks to index to cited answer
-  tools.py     search, context expansion, summariser, calculator, stats
-  agent.py     hand-coded loop, rule-based planner, step logging
-  cli.py       python -m src.cli "your question" (add --agent for the loop)
-  evaluate.py  labelled evaluation, metrics and figures (python -m src.evaluate)
-  web.py       FastAPI web UI and JSON API (uvicorn src.web:app)
-tests/         loader, chunker, engine, tools, agent, evaluation and web tests
-static/        single-page web UI served by src/web.py
-render.yaml    free Render web service blueprint for the live demo
-eval/          labelled questions and measured results (JSON)
-docs/figures/  evaluation charts used in this README
-data/SOURCES.md  corpus sources and licences
-docs/design.md   architecture and design notes
+  loader.py          download books, strip Gutenberg header/footer, split chapters
+  chunker.py         180-word chunks, 40-word overlap, sentence snapping
+  text.py            shared tokenisation and light stemmer
+  index.py           TF-IDF, stemmed BM25, ONNX MiniLM, RRF fusion
+  answerability.py   evidence features and refusal probability
+  answer.py          extractive answer composer with citations
+  llm.py             optional visitor-key Groq phrasing with fallback
+  build_embeddings.py  regenerate data/embeddings.npz
+  engine.py          corpus to chunks to index to cited answer
+  tools.py           search, context expansion, summariser, calculator, stats
+  agent.py           hand-coded loop, rule-based planner, step logging
+  cli.py             python -m src.cli "your question" (add --agent for the loop)
+  evaluate.py        labelled evaluation, metrics and figures
+  web.py             FastAPI web UI and JSON API (uvicorn src.web:app)
+tests/               61 tests, including property tests
+static/              single-page web UI served by src/web.py
+render.yaml          free Render web service blueprint for the live demo
+eval/                labelled questions and measured results (JSON)
+docs/figures/        evaluation charts used in this README
+data/SOURCES.md      corpus sources and licences
+data/embeddings.npz  precomputed MiniLM chunk embeddings
+docs/design.md       architecture and design notes
+.github/workflows/   CI: lint, tests, coverage, security scans
 ```
 
 ## Licence
 
 Code in this repo is MIT licensed, see [LICENSE](LICENSE). The books are
-public domain in the USA via Project Gutenberg and are fetched at setup time,
-not redistributed here.
+public domain in the USA via Project Gutenberg and are fetched at setup
+time, not redistributed here. The MiniLM model is Apache 2.0.

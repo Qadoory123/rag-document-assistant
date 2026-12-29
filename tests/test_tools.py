@@ -1,7 +1,7 @@
 import pytest
+from test_engine import make_engine
 
 from src.tools import DocumentTools, safe_calculate
-from test_engine import make_engine
 
 
 def test_calculator_arithmetic_and_precedence():

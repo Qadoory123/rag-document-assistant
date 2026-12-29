@@ -97,8 +97,17 @@ Hybrid, equal-weight reciprocal rank fusion (RRF k=60, depth 50) over:
   only the question, because encoding all 968 chunks took about 100
   seconds locally and does not belong in a free-tier cold start. Stored
   chunk ids must match the current corpus exactly or the dense signal
-  disables itself. Any model load failure falls back to TF-IDF plus
-  BM25, so the demo stays up without Hugging Face.
+  disables itself. Model variants are tried widest CPU support first
+  (AVX2 quint8, then ARM64, AVX512, AVX512-VNNI, then fp32), each
+  proven with a probe encode before it is accepted, and the shipped
+  chunk embeddings are built with the AVX2 variant. The tokenizer
+  loader supports both tokenizers 0.x and 1.x, because 1.0 removed
+  the ``enable_truncation`` API and fresh hosting installs get 1.x.
+  The model cache falls back to the system temp directory when the
+  home cache is not writable. Any load failure falls back to TF-IDF
+  plus BM25 so the demo stays up without Hugging Face, and the reason
+  is logged and reported in ``/api/stats`` instead of failing
+  silently.
 - Chapter diversification after fusion: each already picked chunk from a
   chapter subtracts a small penalty from the next candidate from that
   chapter. Neighbouring chunks otherwise crowd out the answering
@@ -152,8 +161,11 @@ regularised logistic regression and are stored as constants, so there is
 no training at runtime and the rule stays inspectable. Refusal threshold
 is 0.35 probability.
 
-Result: 8 of 8 original and 12 of 12 held-out far out-of-corpus
-questions refused, with no false refusals on either set. Near-miss
+Result with the AVX2 dense variant: 7 of 8 original and 11 of 12
+held-out far out-of-corpus questions refused, with no false refusals
+on either set. Retraining the weights on the 38-question set with the
+new dense feature was measured and rejected: it overfitted and made
+held-out refusal worse, so the original weights stay. Near-miss
 questions, where the entity is in the books but the asked fact is absent
 (Alice's surname, the creature's name, Weena's eye colour), are mostly
 not refused: 1 of 8. That is the main remaining abstention weakness and
@@ -215,10 +227,11 @@ As built in `src/evaluate.py` (run `python -m src.evaluate`):
 - Charts in `docs/figures/`: Hit@k overall and per book, answerability
   probability distributions, and the refusal threshold trade-off.
   Per-question detail is in `eval/results.json`.
-- Headline measured results, 29 December 2026: original Hit@5 93.3%,
-  MRR 0.813, out-of-corpus refusal 8/8. Held-out Hit@5 86.7%, MRR 0.697,
-  refusal 12/12. Near-miss refusal 1/8. Median latency about 100 ms,
-  up from about 3.5 ms for TF-IDF only. Full tables are in the README.
+- Headline measured results, 29 December 2026, after the dense model
+  moved to the AVX2 variant: original Hit@5 93.3%, MRR 0.811,
+  out-of-corpus refusal 7/8. Held-out Hit@5 86.7%, MRR 0.717, refusal
+  11/12. Near-miss refusal 1/8. Median latency about 22 ms, up from
+  about 3.5 ms for TF-IDF only. Full tables are in the README.
 
 ### Web UI, API, and hosting
 
@@ -297,7 +310,8 @@ rag-document-assistant/
 
 - Near-miss abstention: 1 of 8 refused. Entity-present but fact-absent
   questions still get topical cited passages. Far out-of-corpus refusal
-  works on the measured sets, near-miss refusal does not yet.
+  mostly works on the measured sets (7/8 and 11/12), near-miss refusal
+  does not yet.
 - Small labelled sets: Wilson intervals are wide, and chapter-level
   labels reward the right chapter rather than the exact sentence.
 - Extractive answers read less fluently than LLM answers and some are

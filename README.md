@@ -164,27 +164,29 @@ in [eval/results.json](eval/results.json). Measured 29 December 2026:
 
 | Measure | Original set | Held-out set |
 | --- | --- | --- |
-| Hit@1 / Hit@3 / Hit@5 / Hit@10 | 73.3% / 90.0% / 93.3% / 96.7% | 56.7% / 80.0% / 86.7% / 90.0% |
+| Hit@1 / Hit@3 / Hit@5 / Hit@10 | 73.3% / 90.0% / 93.3% / 96.7% | 60.0% / 83.3% / 86.7% / 90.0% |
 | Hit@5 Wilson 95% interval | 78.7% to 98.2% | 70.3% to 94.7% |
-| Mean reciprocal rank | 0.813 | 0.697 |
+| Mean reciprocal rank | 0.811 | 0.717 |
 | Top-1 book accuracy | 100% (30/30) | 96.7% (29/30) |
-| Expected terms present in the extractive answer | 56.7% on average | 56.7% on average |
+| Expected terms present in the extractive answer | 55.6% on average | 56.7% on average |
 | Answers carrying a citation | 100% of answered questions | 100% of answered questions |
 | In-corpus questions wrongly refused | 0% | 0% |
-| Out-of-corpus questions correctly refused | 100% (8/8) | 100% (12/12) |
-| Query latency, median / p95 | 96.9 ms / 173.3 ms | 107.6 ms / 183.1 ms |
+| Out-of-corpus questions correctly refused | 87.5% (7/8) | 91.7% (11/12) |
+| Query latency, median / p95 | 21.9 ms / 51.7 ms | 23.9 ms / 68.3 ms |
 
 Near-miss questions are the honest weak spot: only 1 of 8 is refused.
 The other 7 get topical but non-answering passages, because the entity
 and vocabulary really are in the books. Far out-of-corpus questions are
-refused reliably on these sets, near-miss questions are not.
+mostly refused on these sets (7 of 8 and 11 of 12, with no in-corpus
+question wrongly refused), near-miss questions are not.
 
 For comparison, the previous TF-IDF-only system measured Hit@5 86.7% and
 MRR 0.711 on the original set, Hit@5 80.0% and MRR 0.547 on the held-out
 set, and refused 0 of 8 out-of-corpus questions. The trade-off is
-latency: median query time rose from about 3.5 ms to about 100 ms
+latency: median query time rose from about 3.5 ms to about 22 ms
 because each question is encoded by the embedding model. Index build
-including model load took about 14.7 seconds locally.
+including model load took about 2.2 seconds locally with the model
+already cached.
 
 ![Chapter-level retrieval hit rate](docs/figures/retrieval-hit-at-k.png)
 
@@ -242,7 +244,7 @@ API:
 | --- | --- |
 | `GET /` | the web UI: ask a question, toggle agent mode, optional visitor Groq key field, citations, retrieved passages and the agent step log |
 | `GET /api/health` | `{"status": "ok", "engine_loaded": ...}`, answers before the index is built |
-| `GET /api/stats` | book, chapter, chunk and vocabulary counts, plus whether dense retrieval loaded |
+| `GET /api/stats` | book, chapter, chunk and vocabulary counts, plus whether dense retrieval loaded, which model variant, and the load error if it did not |
 | `POST /api/ask` | `{"question": "...", "agent": true, "k": 5}` returns the answer, answer mode, citations, answerability, latency, and either agent steps or retrieved sources with per-signal scores. Add `"groq_api_key"` for one phrased answer with your own key. |
 
 The engine is built lazily on the first request that needs it. Questions

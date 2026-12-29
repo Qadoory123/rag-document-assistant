@@ -2,4 +2,6 @@ scikit-learn>=1.3
 fastapi>=0.110
 uvicorn[standard]>=0.29
 onnxruntime>=1.17
-tokenizers>=0.15
+# 0.x and 1.x both supported in src/index.py; cap the next major
+# until its API is checked, because 1.0 removed enable_truncation.
+tokenizers>=0.15,<2

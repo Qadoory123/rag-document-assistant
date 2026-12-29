@@ -10,8 +10,12 @@ combines the rankings with equal weights:
   chunk embeddings shipped in ``data/embeddings.npz`` so the free
   hosting instance only encodes the question, never the corpus. The
   quantised model (about 23 MB, Apache 2.0) downloads on first use.
-  If the model or embeddings are unavailable for any reason, retrieval
-  falls back to the two lexical signals and keeps working.
+  Variants are tried in order of CPU support, widest first: AVX2
+  quint8, then ARM64, AVX512 and AVX512-VNNI qint8, then fp32. The
+  shipped chunk embeddings are built with the AVX2 variant, which is
+  the one the deployed instance is expected to load. If every variant
+  fails, retrieval falls back to the two lexical signals, keeps
+  working, and logs why instead of failing silently.
 
 Measured on the labelled sets in ``eval/``: the hybrid beats TF-IDF
 alone on both the original and held-out questions. A cross-encoder
@@ -22,8 +26,10 @@ and LSA were also measured and ranked below MiniLM in the fusion.
 
 from __future__ import annotations
 
+import logging
 import math
 import os
+import tempfile
 import urllib.request
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -34,18 +40,24 @@ import numpy as np
 from .chunker import Chunk
 from .text import content_tokens
 
+logger = logging.getLogger(__name__)
+
 ROOT = Path(__file__).resolve().parent.parent
 EMBEDDINGS_PATH = ROOT / "data" / "embeddings.npz"
-MODEL_CACHE_DIR = Path(
-    os.environ.get("RAG_MODEL_CACHE", Path.home() / ".cache" / "rag-assistant")
-)
 _MINILM_BASE = (
     "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main"
 )
-MODEL_FILES = {
-    "model.onnx": f"{_MINILM_BASE}/onnx/model_qint8_avx512_vnni.onnx",
-    "tokenizer.json": f"{_MINILM_BASE}/tokenizer.json",
-}
+TOKENIZER_URL = f"{_MINILM_BASE}/tokenizer.json"
+# Widest CPU support first. The AVX512-VNNI build needs a recent server
+# CPU and fails to load on plainer hosting hardware, so it must not be
+# the only option. fp32 is the last resort: about 90 MB and slower.
+MODEL_VARIANTS = (
+    ("quint8-avx2", f"{_MINILM_BASE}/onnx/model_quint8_avx2.onnx"),
+    ("qint8-arm64", f"{_MINILM_BASE}/onnx/model_qint8_arm64.onnx"),
+    ("qint8-avx512", f"{_MINILM_BASE}/onnx/model_qint8_avx512.onnx"),
+    ("qint8-avx512-vnni", f"{_MINILM_BASE}/onnx/model_qint8_avx512_vnni.onnx"),
+    ("fp32", f"{_MINILM_BASE}/onnx/model.onnx"),
+)
 RRF_K = 60
 FUSION_DEPTH = 50
 
@@ -171,6 +183,27 @@ class Bm25Index:
         ]
 
 
+def _load_tokenizer(path: Path):
+    """Load tokenizer.json on tokenizers 0.x and 1.x.
+
+    Version 1.0 removed ``enable_truncation`` and direct encoding on
+    the Tokenizer object: truncation is a ``Truncation`` object and
+    ``compile()`` returns the encoder. Fresh installs get 1.x while
+    older environments still have 0.x, so support both. Token ids are
+    the same either way.
+    """
+    from tokenizers import Tokenizer
+
+    tokenizer = Tokenizer.from_file(str(path))
+    if hasattr(tokenizer, "enable_truncation"):
+        tokenizer.enable_truncation(max_length=256)
+        return tokenizer
+    from tokenizers import Truncation
+
+    tokenizer.truncation = Truncation(max_length=256)
+    return tokenizer.compile()
+
+
 class OnnxMiniLm:
     """MiniLM sentence embeddings through ONNX Runtime.
 
@@ -178,7 +211,8 @@ class OnnxMiniLm:
     the question is encoded live, which keeps the free hosting
     instance fast and inside its memory limit. Any failure (no
     network for the model download, missing embeddings, version
-    mismatch) disables the dense signal instead of breaking search.
+    mismatch) disables the dense signal instead of breaking search,
+    and the reason is logged and kept on ``load_error``.
     """
 
     def __init__(
@@ -186,18 +220,26 @@ class OnnxMiniLm:
     ) -> None:
         self.chunks = chunks
         self.available = False
+        # Which model variant loaded, and why dense is off when it is.
+        # Surfaced in stats so a silent fallback is visible, not hidden.
+        self.model_variant: str | None = None
+        self.load_error: str | None = None
         self._embeddings: np.ndarray | None = None
         self._session = None
         self._tokenizer = None
         try:
             self._load(load_embeddings=load_embeddings)
             self.available = load_embeddings
-        except Exception:
+        except Exception as error:
             self.available = False
+            self.load_error = f"{type(error).__name__}: {error}"
+            logger.warning(
+                "dense retrieval disabled, lexical signals only: %s",
+                self.load_error,
+            )
 
     def _load(self, load_embeddings: bool = True) -> None:
         import onnxruntime as ort
-        from tokenizers import Tokenizer
 
         if load_embeddings:
             data = np.load(EMBEDDINGS_PATH)
@@ -207,32 +249,79 @@ class OnnxMiniLm:
                     "precomputed embeddings do not match the corpus"
                 )
             self._embeddings = data["embeddings"].astype(np.float64)
-        model_dir = self._ensure_model_files()
-        self._tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
-        self._tokenizer.enable_truncation(max_length=256)
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = 2
-        self._session = ort.InferenceSession(
-            str(model_dir / "model.onnx"),
-            sess_options=options,
-            providers=["CPUExecutionProvider"],
+        cache_dir = self._cache_dir()
+        tokenizer_path = self._download(TOKENIZER_URL, cache_dir / "tokenizer.json")
+        self._tokenizer = _load_tokenizer(tokenizer_path)
+        failures = []
+        for variant, url in MODEL_VARIANTS:
+            try:
+                model_path = self._download(
+                    url, cache_dir / f"model-{variant}.onnx"
+                )
+                options = ort.SessionOptions()
+                options.intra_op_num_threads = 2
+                session = ort.InferenceSession(
+                    str(model_path),
+                    sess_options=options,
+                    providers=["CPUExecutionProvider"],
+                )
+                # A session can be created yet fail on first run when
+                # the CPU lacks the instruction set the quantised
+                # kernels need, so prove it encodes before accepting.
+                self._session = session
+                probe = self.encode(["dense retrieval probe"])
+                if probe.shape[1] != 384:
+                    raise ValueError(f"unexpected embedding shape {probe.shape}")
+            except Exception as error:
+                failures.append(f"{variant}: {type(error).__name__}: {error}")
+                logger.warning(
+                    "MiniLM variant %s failed to load: %s", variant, error
+                )
+                self._session = None
+                continue
+            self.model_variant = variant
+            logger.info("dense retrieval using MiniLM variant %s", variant)
+            return
+        raise RuntimeError(
+            "no MiniLM variant loaded (" + "; ".join(failures) + ")"
         )
 
     @staticmethod
-    def _ensure_model_files() -> Path:
-        MODEL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        for name, url in MODEL_FILES.items():
-            target = MODEL_CACHE_DIR / name
-            if target.exists() and target.stat().st_size > 100_000:
-                continue
-            temporary = target.with_suffix(".part")
-            request = urllib.request.Request(
-                url, headers={"User-Agent": "rag-document-assistant/1.0"}
-            )
-            with urllib.request.urlopen(request, timeout=60) as response:  # nosec B310 - hardcoded https URL
-                temporary.write_bytes(response.read())
-            temporary.replace(target)
-        return MODEL_CACHE_DIR
+    def _cache_dir() -> Path:
+        configured = os.environ.get("RAG_MODEL_CACHE")
+        candidates = []
+        if configured:
+            candidates.append(Path(configured))
+        candidates.append(Path.home() / ".cache" / "rag-assistant")
+        candidates.append(Path(tempfile.gettempdir()) / "rag-assistant")
+        for candidate in candidates:
+            try:
+                candidate.mkdir(parents=True, exist_ok=True)
+                probe = candidate / ".write-probe"
+                probe.write_bytes(b"ok")
+                probe.unlink()
+                return candidate
+            except OSError as error:
+                logger.warning(
+                    "model cache %s not writable: %s", candidate, error
+                )
+        raise OSError("no writable model cache directory")
+
+    @staticmethod
+    def _download(url: str, target: Path) -> Path:
+        if target.exists() and target.stat().st_size > 100_000:
+            return target
+        temporary = target.with_suffix(".part")
+        request = urllib.request.Request(
+            url, headers={"User-Agent": "rag-document-assistant/1.0"}
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:  # nosec B310 - hardcoded https URL
+            temporary.write_bytes(response.read())
+        if temporary.stat().st_size <= 100_000:
+            temporary.unlink(missing_ok=True)
+            raise OSError(f"downloaded file too small: {url}")
+        temporary.replace(target)
+        return target
 
     def encode(self, texts: list[str]) -> np.ndarray:
         encodings = self._tokenizer.encode_batch(texts)
@@ -260,8 +349,10 @@ class OnnxMiniLm:
             return None
         try:
             query_vector = self.encode([query])[0]
-        except Exception:
+        except Exception as error:
             self.available = False
+            self.load_error = f"{type(error).__name__}: {error}"
+            logger.warning("dense retrieval disabled at query time: %s", error)
             return None
         return self._embeddings @ query_vector
 
@@ -283,6 +374,14 @@ class HybridIndex:
     @property
     def dense_available(self) -> bool:
         return bool(self.dense and self.dense.available)
+
+    @property
+    def dense_model_variant(self) -> str | None:
+        return self.dense.model_variant if self.dense else None
+
+    @property
+    def dense_load_error(self) -> str | None:
+        return self.dense.load_error if self.dense else None
 
     def term_weights(self) -> dict[str, float]:
         return self.tfidf.term_weights()

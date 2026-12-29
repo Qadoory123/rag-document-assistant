@@ -8,8 +8,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .answer import Answer, ExtractiveGenerator, Generator
+from .answerability import Answerability, assess
 from .chunker import Chunk, chunk_corpus
-from .index import SearchResult, TfidfIndex
+from .index import HybridIndex, SearchResult
 from .loader import Chapter, load_corpus
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
@@ -28,31 +29,44 @@ class RagEngine:
         self,
         chunks: list[Chunk],
         generator: Generator | None = None,
+        use_dense: bool = True,
     ) -> None:
         self.chunks = chunks
-        self.index = TfidfIndex(chunks)
+        self.index = HybridIndex(chunks, use_dense=use_dense)
         self.generator: Generator = generator or ExtractiveGenerator(
             term_weights=self.index.term_weights()
         )
 
     @classmethod
     def from_data_dir(
-        cls, data_dir: Path = DEFAULT_DATA_DIR, download: bool = True
-    ) -> "RagEngine":
+        cls,
+        data_dir: Path = DEFAULT_DATA_DIR,
+        download: bool = True,
+        use_dense: bool = True,
+    ) -> RagEngine:
         chapters = load_corpus(data_dir, download=download)
-        return cls(chunk_corpus(chapters))
+        return cls(chunk_corpus(chapters), use_dense=use_dense)
 
     @classmethod
-    def from_chapters(cls, chapters: list[Chapter]) -> "RagEngine":
+    def from_chapters(cls, chapters: list[Chapter]) -> RagEngine:
         return cls(chunk_corpus(chapters))
 
     def search(self, query: str, k: int = 5) -> list[SearchResult]:
         return self.index.search(query, k=k)
 
+    def answerability(
+        self, question: str, sources: list[SearchResult]
+    ) -> Answerability:
+        return assess(question, self.index, sources)
+
     def ask(self, question: str, k: int = 5) -> AskResult:
         started = time.perf_counter()
         sources = self.search(question, k=k)
-        answer = self.generator.generate(question, sources)
+        verdict = self.answerability(question, sources)
+        answer = self.generator.generate(
+            question, sources, should_answer=verdict.should_answer
+        )
+        answer.answerability = verdict.probability
         latency_ms = (time.perf_counter() - started) * 1000
         return AskResult(
             question=question,
@@ -70,5 +84,6 @@ class RagEngine:
             "chunks": len(self.chunks),
             "chunks_per_book": dict(per_book),
             "vocabulary_size": self.index.vocabulary_size,
+            "dense_retrieval": self.index.dense_available,
             "total_words": sum(len(c.text.split()) for c in self.chunks),
         }

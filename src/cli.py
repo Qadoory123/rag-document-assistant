@@ -64,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {book}: {count} chunks")
         print(f"Vocabulary (1-2 grams): {stats['vocabulary_size']:,}")
         print(f"Words across chunks (with overlap): {stats['total_words']:,}")
+        print(f"Dense MiniLM retrieval: {stats['dense_retrieval']}")
         return 0
 
     question = " ".join(args.question).strip()

@@ -20,10 +20,9 @@ from .index import SearchResult
 from .tools import ContextResult, DocumentTools, SummaryResult, format_number
 
 MAX_STEPS = 5
-# Below this top score, retrieval is weak enough that the planner pulls
-# in neighbouring chunks before answering. At or above it, the top
-# chunks stand on their own.
-EXPAND_BELOW_SCORE = 0.12
+# Answerability probability below this (but still answerable) counts as
+# weak evidence, so the planner pulls in neighbouring chunks first.
+EXPAND_BELOW_PROBABILITY = 0.65
 
 
 @dataclass
@@ -121,10 +120,22 @@ _BOOK_HINTS = ("alice", "wonderland", "time machine", "frankenstein")
 class RuleBasedPlanner:
     """Deterministic planner: route by what the request asks for.
 
+    The agent attaches the engine so the planner can check
+    answerability before deciding on context expansion.
+
     Compound requests queue one action per intent, in the order the
     intents appear. A plain question searches first, and weak retrieval
     triggers one context expansion before answering.
     """
+
+    engine: RagEngine | None = None
+
+    def _verdict(self, state: AgentState):
+        if self.engine is None or not state.search_results:
+            return None
+        return self.engine.answerability(
+            state.search_query or state.request, state.search_results
+        )
 
     def next_action(self, state: AgentState) -> Action | None:
         if state.planned is None:
@@ -262,14 +273,20 @@ class RuleBasedPlanner:
         ):
             best = state.search_results[0]
             explicit = bool(_EXPAND_RE.search(state.request))
-            weak = 0.05 <= best.score < EXPAND_BELOW_SCORE
+            verdict = self._verdict(state)
+            weak = (
+                verdict is not None
+                and verdict.should_answer
+                and verdict.probability < EXPAND_BELOW_PROBABILITY
+            )
             if explicit or weak:
                 reason = (
                     "request asks for more context around the best chunk"
                     if explicit
                     else (
-                        f"top retrieval score {best.score:.3f} is weak, "
-                        "so pull in neighbouring chunks before answering"
+                        "answerability is borderline "
+                        f"({verdict.probability:.2f}), so pull in "
+                        "neighbouring chunks before answering"
                     )
                 )
                 return Action(
@@ -327,6 +344,8 @@ class Agent:
         self.engine = engine
         self.tools = DocumentTools(engine)
         self.planner: Planner = planner or RuleBasedPlanner()
+        if isinstance(self.planner, RuleBasedPlanner):
+            self.planner.engine = engine
         self.max_steps = max_steps
 
     def run(self, request: str) -> AgentResult:
@@ -441,9 +460,12 @@ class Agent:
                         results.append(
                             SearchResult(chunk=chunk, score=neighbour_score)
                         )
+            query = state.search_query or state.request
+            verdict = self.engine.answerability(query, results)
             answer = self.engine.generator.generate(
-                state.search_query or state.request, results
+                query, results, should_answer=verdict.should_answer
             )
+            answer.answerability = verdict.probability
             sections.append(answer.text)
             citations.extend(answer.citations)
 

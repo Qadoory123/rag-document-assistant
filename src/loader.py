@@ -60,7 +60,7 @@ def download_books(data_dir: Path, force: bool = False) -> list[Path]:
         path = data_dir / book.filename()
         if force or not path.exists() or path.stat().st_size == 0:
             request = urllib.request.Request(book.url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(request, timeout=60) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:  # nosec B310 - hardcoded https URL
                 raw = response.read()
             # Write via a temp file so an interrupted download never leaves
             # a truncated book that later looks complete.

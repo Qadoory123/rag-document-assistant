@@ -1,10 +1,13 @@
-"""Evaluation over a hand-labelled question set.
+"""Evaluation over hand-labelled question sets.
 
-Measures chapter-level retrieval quality (hit@k and MRR against the
-chapter(s) where the answer evidence appears), extractive answer checks
-(expected terms present, citations present, abstention), out-of-corpus
-abstention, an abstention-threshold sweep over the best retrieval score,
-and query latency. Writes a JSON report and three figures for the README.
+Three sets are measured: the original questions (also used to train
+the answerability weights), a held-out set written afterwards and
+never used for training or threshold choice, and near-miss questions
+whose entity is in the books but whose asked fact is not. Measures
+chapter-level retrieval quality (hit@k with Wilson confidence
+intervals, MRR, per-book and hard-question breakdowns), extractive
+answer checks, abstention on each set, and query latency. Writes a
+JSON report and three figures for the README.
 
 Run it with:
 
@@ -23,11 +26,13 @@ import statistics
 import time
 from pathlib import Path
 
-from .answer import DEFAULT_MIN_SCORE
+from .answerability import REFUSE_BELOW
 from .engine import RagEngine
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_QUESTIONS = ROOT / "eval" / "questions.json"
+HELDOUT_QUESTIONS = ROOT / "eval" / "heldout_questions.json"
+NEAR_MISS_QUESTIONS = ROOT / "eval" / "near_miss_questions.json"
 DEFAULT_RESULTS = ROOT / "eval" / "results.json"
 DEFAULT_FIGURES = ROOT / "docs" / "figures"
 K_VALUES = (1, 3, 5, 10)
@@ -79,23 +84,55 @@ def summarise(rows: list[dict]) -> dict:
             [r for r in in_corpus if not r["abstained"]], lambda r: bool(r["citations"])
         ),
         "expected_term_recall": round(
-            statistics.mean(r["term_recall"] for r in in_corpus), 4
-        ) if in_corpus else None,
+            statistics.mean(
+                r["term_recall"] for r in in_corpus if r["term_recall"] is not None
+            ),
+            4,
+        )
+        if any(r["term_recall"] is not None for r in in_corpus)
+        else None,
         "latency_ms": {
             "median": round(statistics.median(r["latency_ms"] for r in rows), 2),
             "p95": round(sorted(r["latency_ms"] for r in rows)[int(0.95 * (len(rows) - 1))], 2),
             "max": round(max(r["latency_ms"] for r in rows), 2),
         },
         "best_score": {
-            "in_corpus_median": round(statistics.median(r["best_score"] for r in in_corpus), 4),
-            "in_corpus_min": round(min(r["best_score"] for r in in_corpus), 4),
+            "in_corpus_median": round(
+                statistics.median(r["best_score"] for r in in_corpus), 4
+            )
+            if in_corpus
+            else None,
+            "in_corpus_min": round(min(r["best_score"] for r in in_corpus), 4)
+            if in_corpus
+            else None,
             "out_of_corpus_median": round(
                 statistics.median(r["best_score"] for r in out_corpus), 4
-            ),
-            "out_of_corpus_max": round(max(r["best_score"] for r in out_corpus), 4),
+            )
+            if out_corpus
+            else None,
+            "out_of_corpus_max": round(max(r["best_score"] for r in out_corpus), 4)
+            if out_corpus
+            else None,
         },
-        "current_min_score": DEFAULT_MIN_SCORE,
+        "refuse_below_probability": REFUSE_BELOW,
     }
+    def wilson(successes: int, total: int) -> list[float] | None:
+        if not total:
+            return None
+        z = 1.96
+        p = successes / total
+        denom = 1 + z * z / total
+        centre = (p + z * z / (2 * total)) / denom
+        margin = z * ((p * (1 - p) + z * z / (4 * total)) / total) ** 0.5 / denom
+        return [round(max(0.0, centre - margin), 4), round(min(1.0, centre + margin), 4)]
+
+    hit5 = sum(1 for r in in_corpus if r["rank"] is not None and r["rank"] <= 5)
+    summary["hit_at_5_wilson95"] = wilson(hit5, len(in_corpus))
+    summary["hard_questions"] = [
+        {"id": r["id"], "rank": r["rank"], "question": r["question"]}
+        for r in in_corpus
+        if r["rank"] is None or r["rank"] > 5
+    ]
     by_book = {}
     for book in sorted({r["book"] for r in in_corpus}):
         items = [r for r in in_corpus if r["book"] == book]
@@ -112,7 +149,7 @@ def summarise(rows: list[dict]) -> dict:
 
 
 def threshold_sweep(rows: list[dict]) -> list[dict]:
-    """Score-only abstention trade-off at candidate thresholds."""
+    """Answerability-probability abstention trade-off."""
     in_corpus = [r for r in rows if r["book"]]
     out_corpus = [r for r in rows if not r["book"]]
     sweep = []
@@ -122,11 +159,19 @@ def threshold_sweep(rows: list[dict]) -> list[dict]:
             {
                 "threshold": threshold,
                 "in_corpus_answered_rate": round(
-                    sum(1 for r in in_corpus if r["best_score"] >= threshold) / len(in_corpus), 4
-                ),
+                    sum(1 for r in in_corpus if (r.get("answerability") or 0) >= threshold)
+                    / len(in_corpus),
+                    4,
+                )
+                if in_corpus
+                else None,
                 "out_of_corpus_abstention_rate": round(
-                    sum(1 for r in out_corpus if r["best_score"] < threshold) / len(out_corpus), 4
-                ),
+                    sum(1 for r in out_corpus if (r.get("answerability") or 0) < threshold)
+                    / len(out_corpus),
+                    4,
+                )
+                if out_corpus
+                else None,
             }
         )
     return sweep
@@ -141,6 +186,9 @@ def run_evaluation(engine: RagEngine, questions: list[dict]) -> dict:
             if item["book"]
             else None
         )
+        # Clear the per-question signal cache so latency includes the
+        # dense question encoding, as a fresh visitor request would.
+        engine.index._signal_cache.clear()
         asked = engine.ask(item["question"], k=5)
         answer_lower = asked.answer.text.lower()
         terms = [t.lower() for t in item.get("expected_terms", [])]
@@ -155,6 +203,11 @@ def run_evaluation(engine: RagEngine, questions: list[dict]) -> dict:
                 "top1": results[0].chunk.citation if results else None,
                 "best_score": round(results[0].score, 4) if results else 0.0,
                 "abstained": asked.answer.abstained,
+                "answerability": (
+                    round(asked.answer.answerability, 4)
+                    if asked.answer.answerability is not None
+                    else None
+                ),
                 "citations": asked.answer.citations,
                 "term_recall": round(
                     sum(1 for t in terms if t in answer_lower) / len(terms), 4
@@ -186,7 +239,11 @@ def make_figures(report: dict, figures_dir: Path) -> list[Path]:
     ks = [str(k) for k in K_VALUES]
     ax.plot(ks, [summary["hit_at_k"][k] for k in ks], marker="o", linewidth=2, label="All books")
     for book, stats in summary["by_book"].items():
-        short = {"Alice's Adventures in Wonderland": "Alice", "The Time Machine": "Time Machine"}.get(book, book)
+        short_names = {
+            "Alice's Adventures in Wonderland": "Alice",
+            "The Time Machine": "Time Machine",
+        }
+        short = short_names.get(book, book)
         ax.plot(ks, [stats["hit_at_k"][k] for k in ks], marker="s", linestyle="--", label=short)
     ax.set_xlabel("k (chunks retrieved)")
     ax.set_ylabel("Hit rate (expected chapter in top k)")
@@ -202,18 +259,21 @@ def make_figures(report: dict, figures_dir: Path) -> list[Path]:
 
     # 2. Best-score distribution, in-corpus against out-of-corpus.
     fig, ax = plt.subplots(figsize=(7, 4))
-    for y, (label, items) in enumerate(
+    for y, (_label, items) in enumerate(
         [
             ("Out of corpus", [r for r in rows if not r["book"]]),
             ("In corpus", [r for r in rows if r["book"]]),
         ]
     ):
-        scores = [r["best_score"] for r in items]
+        scores = [r.get("answerability") or 0 for r in items]
         ax.scatter(scores, [y] * len(scores), s=55, alpha=0.75)
-    ax.axvline(DEFAULT_MIN_SCORE, color="crimson", linestyle="--", label=f"Abstention threshold ({DEFAULT_MIN_SCORE})")
+    ax.axvline(
+        REFUSE_BELOW, color="crimson", linestyle="--",
+        label=f"Refuse below ({REFUSE_BELOW})",
+    )
     ax.set_yticks([0, 1], ["Out of corpus", "In corpus"])
-    ax.set_xlabel("Best chunk TF-IDF cosine score")
-    ax.set_title("Retrieval scores: answerable against unanswerable questions")
+    ax.set_xlabel("Answerability probability")
+    ax.set_title("Answerability: answerable against unanswerable questions")
     ax.grid(True, axis="x", alpha=0.3)
     ax.legend()
     fig.tight_layout()
@@ -229,16 +289,19 @@ def make_figures(report: dict, figures_dir: Path) -> list[Path]:
         [s["threshold"] for s in sweep],
         [s["in_corpus_answered_rate"] for s in sweep],
         marker="o",
-        label="In-corpus questions answered (score only)",
+        label="In-corpus questions answered",
     )
     ax.plot(
         [s["threshold"] for s in sweep],
         [s["out_of_corpus_abstention_rate"] for s in sweep],
         marker="s",
-        label="Out-of-corpus questions refused (score only)",
+        label="Out-of-corpus questions refused",
     )
-    ax.axvline(DEFAULT_MIN_SCORE, color="crimson", linestyle="--", label=f"Current threshold ({DEFAULT_MIN_SCORE})")
-    ax.set_xlabel("Abstention threshold on best chunk score")
+    ax.axvline(
+        REFUSE_BELOW, color="crimson", linestyle="--",
+        label=f"Current threshold ({REFUSE_BELOW})",
+    )
+    ax.set_xlabel("Refusal threshold on answerability probability")
     ax.set_ylabel("Rate")
     ax.set_ylim(0, 1.05)
     ax.set_title("Abstention threshold trade-off")
@@ -264,6 +327,10 @@ def main() -> None:
     engine = RagEngine.from_data_dir()
     build_seconds = time.perf_counter() - started
     report = run_evaluation(engine, load_questions(args.questions))
+    report["heldout"] = run_evaluation(engine, load_questions(HELDOUT_QUESTIONS))
+    report["near_miss"] = run_evaluation(
+        engine, load_questions(NEAR_MISS_QUESTIONS)
+    )
     report["corpus"] = engine.stats()
     report["index_build_seconds"] = round(build_seconds, 2)
     args.results.parent.mkdir(parents=True, exist_ok=True)
@@ -277,9 +344,16 @@ def main() -> None:
     print(
         f"Abstention: in corpus {s['in_corpus_abstention_rate']:.1%}, "
         f"out of corpus {s['out_of_corpus_abstention_rate']:.1%} "
-        f"(threshold {s['current_min_score']})"
+        f"(refuse below {s['refuse_below_probability']})"
     )
     print(f"Latency median {s['latency_ms']['median']} ms, p95 {s['latency_ms']['p95']} ms")
+    for label in ("heldout", "near_miss"):
+        hs = report[label]["summary"]
+        print(
+            f"{label}: Hit@5 {hs['hit_at_k']['5']}, MRR {hs['mrr']}, "
+            f"in-corpus abstention {hs['in_corpus_abstention_rate']}, "
+            f"out-of-corpus abstention {hs['out_of_corpus_abstention_rate']}"
+        )
     print(f"Index build: {build_seconds:.1f} s; results written to {args.results}")
     if not args.no_figures:
         for path in make_figures(report, args.figures):

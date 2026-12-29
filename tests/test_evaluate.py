@@ -39,6 +39,7 @@ def row(book, rank, best_score, abstained=False):
         "term_recall": 0.5 if book else None,
         "latency_ms": 10.0,
         "best_score": best_score,
+        "answerability": best_score,
     }
 
 

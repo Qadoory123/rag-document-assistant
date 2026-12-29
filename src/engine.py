@@ -85,5 +85,7 @@ class RagEngine:
             "chunks_per_book": dict(per_book),
             "vocabulary_size": self.index.vocabulary_size,
             "dense_retrieval": self.index.dense_available,
+            "dense_model_variant": self.index.dense_model_variant,
+            "dense_load_error": self.index.dense_load_error,
             "total_words": sum(len(c.text.split()) for c in self.chunks),
         }

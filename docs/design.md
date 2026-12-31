@@ -1,20 +1,18 @@
 # Design notes
 
-Updated: 29 December 2026
-
 ## Goal and constraints
 
-Build a RAG document assistant with a hand-coded agent loop, publish it as
-a public GitHub repo with a live demo, and measure how well retrieval,
-answering, and refusal work.
+Build a RAG document assistant with a hand-coded agent loop, put it on
+GitHub with a live demo, and check how well retrieval, answering, and
+refusal actually work.
 
-Constraints set by the project owner:
+Rules I set for myself:
 
 - Fully free. No paid APIs, no paid hosting, no API key required.
 - Knowledge base from files found online that are public domain or openly
   licensed, safe to reference in a public repo.
-- Figures or graphs in the repo showing real measured results.
-- Honest measured numbers, including weak points. Only claim what was run.
+- Figures or graphs in the repo showing the real results.
+- Honest numbers, including the weak points. Only claim what I ran.
 
 The project idea is from the @volkan.js AI engineering roadmap
 (https://www.instagram.com/p/DgP88EZDGIx/): "Build with RAG + tools, then
@@ -32,38 +30,21 @@ Three public domain novels from Project Gutenberg:
 | The Time Machine | H. G. Wells | 1895 | 35 | 32,500 |
 | Frankenstein | Mary Shelley | 1818 | 84 | 75,000 |
 
-Why these:
-
-- Public domain in the USA, so quoting passages as citations in the demo
-  and the evaluation set is safe. Licence detail is in `data/SOURCES.md`.
-- Three different authors, styles, and topics, so retrieval has to pick
-  the right book as well as the right passage.
-- Small enough to index in memory and host on a free tier, large enough
-  that chunking and ranking actually matter: 57 chapters, 968 chunks.
-- The books are downloaded by a setup script, not committed. This keeps
-  the repo small and avoids redistributing Project Gutenberg files with
-  their trademark and licence header attached.
+Why these three: public domain in the USA, so quoting passages as
+citations is safe (licence detail in `data/SOURCES.md`). Different
+authors, styles, and topics, so retrieval has to pick the right book
+as well as the right passage. Small enough to index in memory and host
+free, big enough that chunking and ranking matter: 57 chapters, 968
+chunks. The books download at setup instead of being committed, which
+keeps the repo small and avoids redistributing Gutenberg files with
+their trademark and licence header.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    A[Setup downloads books] --> B[Loader: strip header, split chapters]
-    B --> C[Chunker: 180 words, 40 word overlap]
-    C --> D[TF-IDF]
-    C --> E[Stemmed BM25]
-    C --> F[Precomputed MiniLM embeddings]
-    Q[User question] --> G[Agent loop, max 5 steps]
-    D --> H[Reciprocal rank fusion]
-    E --> H
-    F --> H
-    H --> I[Chapter diversification]
-    I --> J[Answerability check]
-    J -->|refuse| K[Say it does not know]
-    J -->|answer| L[Extractive cited answer]
-    L --> M[Optional visitor-key LLM phrasing]
-    G --> N[Calculator, summariser, stats tools]
-```
+The README has the diagram. Short version: loader, chunker, three
+indexes, fusion, diversification, answerability check, then an
+extractive cited answer or a refusal. The agent loop sits in front
+and can also call the calculator, summariser, and stats tools.
 
 ### Ingestion and chunking
 
@@ -111,12 +92,13 @@ Hybrid, equal-weight reciprocal rank fusion (RRF k=60, depth 50) over:
 - Chapter diversification after fusion: each already picked chunk from a
   chapter subtracts a small penalty from the next candidate from that
   chapter. Neighbouring chunks otherwise crowd out the answering
-  chapter. Measured effect: Hit@5 and MRR rose on both labelled sets.
+  chapter. Hit@5 and MRR rose on both labelled sets once this was in.
 
-Equal fusion weights were chosen over a slightly higher-scoring weighted
-variant to avoid tuning weights to small labelled sets.
+Equal fusion weights scored slightly worse than a weighted variant. I
+kept them anyway, because tuning weights on small labelled sets is
+how you fool yourself.
 
-Measured and rejected alternatives:
+Things I tried and dropped:
 
 - Cross-encoder reranker `cross-encoder/ms-marco-MiniLM-L6-v2`,
   quantised ONNX, reranking the top 20 hybrid candidates: worse Hit@1,
@@ -145,14 +127,11 @@ so much that refusing all 8 original out-of-corpus questions would also
 refuse about 37% of answerable ones. The replacement is a regularised
 logistic model over evidence features:
 
-- TF-IDF top score and gap to second place.
-- IDF-weighted query-term coverage in the top chunk and top three.
-- Out-of-vocabulary mass: query terms the corpus has never seen.
-- Absent capitalised entities.
-- Normalised BM25 strength and gap.
-- Agreement between fused and BM25 top results.
-- Average query-term IDF.
-- Dense top similarity, the strongest single feature.
+The features: TF-IDF top score and gap to second place, IDF-weighted
+query-term coverage in the top chunk and top three, out-of-vocabulary
+mass, absent capitalised entities, normalised BM25 strength and gap,
+agreement between fused and BM25 top results, average query-term IDF,
+and dense top similarity, which is the strongest single feature.
 
 A number or year absent from the corpus is refused directly. Empty and
 stop-word-only questions are refused. Weights, feature means, and scales
@@ -164,12 +143,12 @@ is 0.35 probability.
 Result with the AVX2 dense variant: 7 of 8 original and 11 of 12
 held-out far out-of-corpus questions refused, with no false refusals
 on either set. Retraining the weights on the 38-question set with the
-new dense feature was measured and rejected: it overfitted and made
+new dense feature was tried and dropped: it overfitted and made
 held-out refusal worse, so the original weights stay. Near-miss
 questions, where the entity is in the books but the asked fact is absent
 (Alice's surname, the creature's name, Weena's eye colour), are mostly
-not refused: 1 of 8. That is the main remaining abstention weakness and
-is stated in the README rather than tuned away on 8 questions.
+not refused: 1 of 8. That is the main remaining abstention weakness. It is in the README
+too. Tuning it away on 8 questions would just be fitting the test.
 
 Optional LLM phrasing: `src/llm.py` accepts a visitor-supplied Groq key
 for one request and asks `openai/gpt-oss-20b` to answer from the top five
@@ -180,7 +159,7 @@ answer" replies, uncited replies, and invented citation numbers are
 rejected. No key, an abstention, a model failure, or a rejected reply all
 fall back to the extractive answer. The model never overrides an
 abstention. No owner key is stored in the repo or hosting environment.
-Live checks on 29 December 2026 used 4 model calls: one cited Alice
+Testing this live took 4 model calls: one cited Alice
 answer accepted, one creature question correctly refused by the model
 when retrieval gave it the wrong chapters, then answered from Chapter 10
 after diversification, and one out-of-corpus question refused before any
@@ -207,27 +186,22 @@ Hand-coded loop, no agent framework:
 
 ### Evaluation and figures
 
-As built in `src/evaluate.py` (run `python -m src.evaluate`):
-
-- Original set: 38 questions in `eval/questions.json`, 30 in-corpus with
-  evidence chapters, 8 out-of-corpus.
-- Held-out set: 42 questions in `eval/heldout_questions.json`, 30
-  in-corpus, 12 out-of-corpus. Written before the new stack was tuned
-  and not used to train the answerability model. Candidate stacks were
-  compared on both sets, so it is reported as a generalisation check,
-  not a fully untouched test set.
-- Near-miss set: 8 unanswerable questions in
-  `eval/near_miss_questions.json`, reported separately, not tuned
-  against.
-- Metrics: Hit@1/3/5/10 at chapter level, MRR, top-1 book accuracy,
-  Hit@5 Wilson 95% intervals, per-book breakdowns, hard questions with
-  rank missing or worse than 5, expected-term recall, citation rate,
-  abstention rates, refusal threshold sweep, and latency with the signal
-  cache cleared so dense question encoding is included.
-- Charts in `docs/figures/`: Hit@k overall and per book, answerability
-  probability distributions, and the refusal threshold trade-off.
-  Per-question detail is in `eval/results.json`.
-- Headline measured results, 29 December 2026, after the dense model
+`src/evaluate.py` runs three sets. Original: 38 questions in
+`eval/questions.json`, 30 in-corpus with evidence chapters, 8
+out-of-corpus. Held-out: 42 in `eval/heldout_questions.json`, 30
+in-corpus, 12 out-of-corpus, written before the new stack was tuned
+and not used to train the answerability model. Candidate stacks were
+compared on both, so it is a generalisation check, not a fully
+untouched test set. Near-miss: 8 unanswerable questions in
+`eval/near_miss_questions.json`, reported separately, not tuned
+against.
+Metrics are Hit@1/3/5/10 at chapter level, MRR, top-1 book accuracy,
+Hit@5 Wilson 95% intervals, per-book breakdowns, hard questions,
+expected-term recall, citation rate, abstention rates, a refusal
+threshold sweep, and latency with the signal cache cleared so dense
+question encoding counts. Charts land in `docs/figures/`, per-question
+detail in `eval/results.json`.
+- Headline results after the dense model
   moved to the AVX2 variant: original Hit@5 93.3%, MRR 0.811,
   out-of-corpus refusal 7/8. Held-out Hit@5 86.7%, MRR 0.717, refusal
   11/12. Near-miss refusal 1/8. Median latency about 22 ms, up from
@@ -248,69 +222,30 @@ As built in `src/evaluate.py` (run `python -m src.evaluate`):
   https://rag-document-assistant-uyuv.onrender.com. It sleeps when idle,
   so the first load after a quiet spell can take up to a minute.
 - Memory check for the dense path: a query-only process with the model
-  and embeddings loaded measured about 109 MB RSS locally. Corpus
+  and embeddings loaded used about 109 MB RSS locally. Corpus
   embeddings are precomputed, so the instance never encodes the corpus.
 
 ### Quality checks
 
-GitHub Actions, free for this public repo, defined in
-`.github/workflows/ci.yml`:
-
-- Ruff lint on `src/` and `tests/`, with security rules enabled.
-  Hardcoded HTTPS download URLs carry justified ignores.
-- 61 tests on Python 3.10 and 3.12, including Hypothesis property tests
-  for score and probability bounds, with a 70% coverage gate. Measured
-  coverage was 77%.
-- Bandit scan at medium severity and above, plus pip-audit on runtime
-  dependencies.
-- Least-privilege workflow permissions, concurrency cancellation, job
-  timeouts, and Dependabot for pip and GitHub Actions.
+GitHub Actions (`.github/workflows/ci.yml`, free for a public repo)
+runs Ruff with security rules on `src/` and `tests/` (hardcoded HTTPS
+download URLs carry justified ignores), 61 tests on Python 3.10 and
+3.12 including Hypothesis property tests, a 70% coverage gate
+(coverage was 77%), Bandit at medium severity and above, and
+pip-audit. Workflow permissions are least-privilege, with concurrency
+cancellation, job timeouts, and Dependabot for pip and GitHub Actions.
 
 ## Repo layout
 
-```text
-rag-document-assistant/
-  README.md
-  LICENSE
-  requirements.txt           runtime deps
-  requirements-dev.txt       tests, evaluation, lint, security tools
-  requirements-optional.txt  PyTorch dense path, local comparison only
-  pyproject.toml             Ruff and pytest configuration
-  render.yaml                free Render web service blueprint
-  .github/workflows/ci.yml   lint, tests, coverage, security checks
-  .github/dependabot.yml     dependency update checks
-  data/
-    SOURCES.md               corpus sources and licences
-    embeddings.npz           precomputed MiniLM chunk embeddings
-    raw/                     downloaded books (gitignored)
-  docs/
-    design.md                this file
-    figures/                 evaluation charts used in the README
-  src/
-    loader.py                download, clean, chapter split
-    chunker.py               180-word chunks, 40-word overlap
-    text.py                  tokenisation and light stemmer
-    index.py                 TF-IDF, BM25, ONNX MiniLM, RRF fusion
-    answerability.py         evidence features and refusal probability
-    answer.py                extractive composer with citations
-    llm.py                   optional visitor-key Groq phrasing
-    build_embeddings.py      regenerate data/embeddings.npz
-    engine.py                corpus to chunks to index to cited answer
-    tools.py                 search, expand, summariser, calculator, stats
-    agent.py                 hand-coded loop, planner, step logging
-    cli.py                   command line interface
-    evaluate.py              labelled evaluation, metrics, figures
-    web.py                   FastAPI web UI and JSON API
-  static/index.html          single-page web UI
-  eval/                      labelled sets and measured results
-  tests/                     61 tests
-```
+Same as the README layout section. The files worth reading first are
+`src/index.py` (retrieval), `src/answerability.py` (refusal),
+`src/agent.py` (the loop), and `src/evaluate.py` (the numbers).
 
 ## Risks and known limits
 
 - Near-miss abstention: 1 of 8 refused. Entity-present but fact-absent
   questions still get topical cited passages. Far out-of-corpus refusal
-  mostly works on the measured sets (7/8 and 11/12), near-miss refusal
+  mostly works on these sets (7/8 and 11/12), near-miss refusal
   does not yet.
 - Small labelled sets: Wilson intervals are wide, and chapter-level
   labels reward the right chapter rather than the exact sentence.

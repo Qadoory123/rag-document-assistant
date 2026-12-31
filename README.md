@@ -20,16 +20,13 @@ Design notes are in [docs/design.md](docs/design.md).
 
 ## Why this project
 
-The idea comes from an AI engineering roadmap by @volkan.js: first build
-with RAG and tools, then code your own agent loop instead of relying on a
-framework. This repo does both in one small, readable codebase:
-
-1. Ingest documents, split them into chunks, and index them.
-2. Retrieve the most relevant chunks for a question with three signals.
-3. Check whether the evidence can answer the question at all.
-4. Run a hand-coded agent loop that decides which tool to call
-   (search, summarise, calculate), logs every step, and answers with
-   citations.
+The idea comes from an AI engineering roadmap by @volkan.js: build with
+RAG and tools, then code your own agent loop instead of using a
+framework. So that is what this does. Documents are chunked and indexed,
+questions retrieve the best chunks, an answerability check decides
+whether the books can answer at all, and a hand-coded loop picks tools
+(search, summarise, calculate), logs every step, and answers with
+citations.
 
 ## Knowledge base
 
@@ -43,50 +40,47 @@ at setup time rather than committed to this repo:
 | Frankenstein | Mary Shelley | [#84](https://www.gutenberg.org/ebooks/84) |
 
 Sources and licence notes are in [data/SOURCES.md](data/SOURCES.md).
-Measured corpus: 57 chapters and 968 chunks of 180 words with 40 words of
+That gives 57 chapters and 968 chunks of 180 words with 40 words of
 overlap (Alice 191, The Time Machine 234, Frankenstein 543).
 
 ## How retrieval works
 
 Three rankings of the same 968 chunks are fused with equal-weight
-reciprocal rank fusion (k=60, depth 50):
+reciprocal rank fusion (k=60, depth 50): TF-IDF cosine (word 1-2 grams,
+English stop words, sublinear term frequency, via scikit-learn), BM25
+over lightly stemmed tokens (in `src/index.py`, so "capitalists" finds
+"capitalist"), and MiniLM embeddings
+(`sentence-transformers/all-MiniLM-L6-v2`, Apache 2.0, 384 dimensions,
+ONNX Runtime). Chunk embeddings ship precomputed in
+`data/embeddings.npz` (about 0.7 MB), so the live instance only encodes
+the question. The quantised model (about 23 MB) downloads to a local
+cache on first use. If it cannot load, search falls back to the two
+lexical signals.
 
-- TF-IDF cosine, word 1-2 grams, English stop words, sublinear term
-  frequency (scikit-learn).
-- BM25 over lightly stemmed tokens, implemented in `src/index.py`, so
-  word forms match ("capitalists" finds "capitalist").
-- Dense embeddings from `sentence-transformers/all-MiniLM-L6-v2`
-  (Apache 2.0, 384 dimensions). Chunk embeddings are precomputed and
-  shipped in `data/embeddings.npz` (about 0.7 MB), so the live instance
-  only encodes the question. The quantised ONNX model (about 23 MB)
-  downloads to a local cache on first use. If it cannot load, retrieval
-  falls back to the two lexical signals and keeps working.
-
-A greedy chapter-diversification step then penalises repeat chunks from
+After that, a simple step penalises repeat chunks from
 the same chapter, so neighbouring passages do not crowd out the chapter
-that answers the question. This raised Hit@5 and MRR on both labelled
-sets.
+that answers the question. Hit@5 and MRR went up on both labelled
+sets after I added it.
 
-Alternatives measured and rejected: a cross-encoder reranker
-(`cross-encoder/ms-marco-MiniLM-L6-v2`, quantised ONNX) ranked worse than
-the fusion on both sets and took about 2.8 seconds per query on a small
-CPU. Static Model2Vec embeddings and LSA also ranked below MiniLM in the
-fusion. Character TF-IDF had good Hit@1 on held-out questions but weaker
-Hit@5 and higher latency.
+I also tried a cross-encoder reranker
+(`cross-encoder/ms-marco-MiniLM-L6-v2`, quantised ONNX) and dropped it:
+worse than the fusion on both labelled sets and about 2.8 seconds per
+query on a small CPU. Model2Vec static embeddings, LSA, and character
+TF-IDF also came out worse in the fusion. Character TF-IDF had good
+held-out Hit@1 but weaker Hit@5 and higher latency.
 
 ## Answering and abstention
 
-The default answer quotes the best matching sentences from the retrieved
-chunks, each with a citation (book, chapter, chunk id). Before answering,
-an answerability check estimates whether the books can answer the
-question. It is a small logistic model over evidence features: TF-IDF
-score and gap, IDF-weighted query-term coverage in the top chunks,
-out-of-vocabulary mass, absent capitalised entities, normalised BM25
-strength, signal agreement, and dense similarity. A year or number that
-never appears in the corpus is refused directly. The weights were trained
-on the original 38-question set and are stored as inspectable constants
-in `src/answerability.py`. Questions scoring below 0.35 probability are
-refused instead of answered from topical passages.
+By default the answer quotes the best matching sentences from the
+retrieved chunks, each with a citation (book, chapter, chunk id).
+Before answering, a small logistic model checks whether the books can
+answer the question at all, using evidence features like term coverage,
+out-of-vocabulary words, absent names, and dense similarity (full list
+in the design notes). A year or number that never appears in the corpus
+is refused directly. I trained the weights on the original 38-question
+set and left them as plain constants in `src/answerability.py`.
+Questions under 0.35 probability get a refusal instead of an answer
+built from topical passages.
 
 With a visitor-supplied Groq key, `openai/gpt-oss-20b` phrases the answer
 from the top five retrieved passages only, one model call per uncached
@@ -128,39 +122,32 @@ python -m src.evaluate      # rewrites eval/results.json and docs/figures/
 
 ## Agent loop and tools
 
-With `--agent`, a hand-coded loop plans and executes tool calls instead
-of going straight to retrieval. There is no agent framework: a
-transparent rule-based planner routes each request, the loop runs at most
-5 steps, and every step is logged with its tool, arguments, reason,
-result summary and latency.
+With `--agent`, a hand-coded loop plans tool calls instead of going
+straight to retrieval. No framework: a rule-based planner routes each
+request, the loop runs at most 5 steps, and every step is logged with
+its tool, arguments, reason, result summary and latency. Tools are
+`search_documents`, `expand_context` (neighbouring chunks),
+`summarise_document` (a book or one chapter, extractive, cited),
+`calculator` (parsed with `ast`, never `eval`), and `corpus_stats`.
+Compound requests queue tools in order. If answerability is below 0.65
+but still answerable, the agent expands context first. Tool errors,
+like a chapter that does not exist or code fed to the calculator, fail
+cleanly in the step log instead of crashing.
 
-Tools: `search_documents`, `expand_context` (neighbouring chunks around a
-result), `summarise_document` (a book or one chapter, extractive with
-citations), `calculator` (safe arithmetic parsed with the `ast` module,
-never `eval`), and `corpus_stats`. Compound requests queue several tools
-in order. When the answerability probability is below 0.65 but still
-answerable, the agent expands context around the best chunk before
-answering.
+## Evaluation
 
-Tool errors are logged and reported instead of crashing: asking for a
-chapter that does not exist, or feeding the calculator code instead of
-arithmetic, both fail cleanly in the step log.
-
-## Evaluation (measured)
-
-Three labelled sets, all in `eval/`:
-
-- Original set, 38 questions: 30 in-corpus (10 per book, labelled with
-  the chapter holding the answer evidence) and 8 out-of-corpus.
-- Held-out set, 42 questions: 30 in-corpus and 12 out-of-corpus, written
-  before the new retrieval stack was tuned. It was not used to train the
-  answerability model. Candidate stacks were compared on both sets, so
-  it is a generalisation check, not a fully untouched test set.
-- Near-miss set, 8 questions: the entity is in the books but the asked
-  fact is absent, for example Alice's surname and the creature's name.
+Three labelled sets in `eval/`. The original set has 38 questions: 30
+in-corpus (10 per book, labelled with the chapter holding the answer)
+and 8 out-of-corpus. The held-out set has 42: 30 in-corpus and 12
+out-of-corpus, written before the new retrieval stack was tuned and not
+used to train the answerability model. Candidate stacks were compared
+on both sets, so it is a sanity check on new questions, not a fully
+untouched test set. The near-miss set has 8 questions where the entity
+is in the books but the asked fact is absent, like Alice's surname and
+the creature's name.
 
 Run `python -m src.evaluate` to reproduce. Full per-question results are
-in [eval/results.json](eval/results.json). Measured 29 December 2026:
+in [eval/results.json](eval/results.json). These numbers are from December 2026:
 
 | Measure | Original set | Held-out set |
 | --- | --- | --- |
@@ -174,13 +161,13 @@ in [eval/results.json](eval/results.json). Measured 29 December 2026:
 | Out-of-corpus questions correctly refused | 87.5% (7/8) | 91.7% (11/12) |
 | Query latency, median / p95 | 21.9 ms / 51.7 ms | 23.9 ms / 68.3 ms |
 
-Near-miss questions are the honest weak spot: only 1 of 8 is refused.
+Near-miss questions are the weak spot: only 1 of 8 is refused.
 The other 7 get topical but non-answering passages, because the entity
 and vocabulary really are in the books. Far out-of-corpus questions are
 mostly refused on these sets (7 of 8 and 11 of 12, with no in-corpus
 question wrongly refused), near-miss questions are not.
 
-For comparison, the previous TF-IDF-only system measured Hit@5 86.7% and
+For comparison, the previous TF-IDF-only version got Hit@5 86.7% and
 MRR 0.711 on the original set, Hit@5 80.0% and MRR 0.547 on the held-out
 set, and refused 0 of 8 out-of-corpus questions. The trade-off is
 latency: median query time rose from about 3.5 ms to about 22 ms
@@ -208,8 +195,8 @@ Per book, held-out set (10 questions each):
 
 Frankenstein held-out questions are the hardest. Several ask about
 letters and family history, where similar names and repeated narration
-rank framing passages above the evidence chapter. Hard questions with
-rank missing or worse than 5 are listed per set in `eval/results.json`.
+rank framing passages above the evidence chapter. The questions that ranked badly, or not at all, are listed per set in
+`eval/results.json`.
 
 ![Answerability probability for answerable and unanswerable questions](docs/figures/score-distribution.png)
 
@@ -254,15 +241,10 @@ health check.
 
 ## Quality checks
 
-GitHub Actions runs on every push and pull request, free for this public
-repo:
-
-- Ruff lint on `src/` and `tests/`.
-- 61 tests on Python 3.10 and 3.12, including Hypothesis property tests
-  for score bounds and answerability probability bounds, with a 70%
-  coverage gate (measured 77%).
-- Bandit security scan and pip-audit dependency audit.
-- Dependabot updates for pip and GitHub Actions.
+GitHub Actions runs Ruff, the 61 tests on Python 3.10 and 3.12
+(including Hypothesis property tests) with a 70% coverage gate (77%
+last time I checked), Bandit, and pip-audit. Dependabot watches pip
+and GitHub Actions.
 
 ## Architecture
 
@@ -299,30 +281,15 @@ Full design notes are in [docs/design.md](docs/design.md).
 ## Repo layout
 
 ```text
-src/
-  loader.py          download books, strip Gutenberg header/footer, split chapters
-  chunker.py         180-word chunks, 40-word overlap, sentence snapping
-  text.py            shared tokenisation and light stemmer
-  index.py           TF-IDF, stemmed BM25, ONNX MiniLM, RRF fusion
-  answerability.py   evidence features and refusal probability
-  answer.py          extractive answer composer with citations
-  llm.py             optional visitor-key Groq phrasing with fallback
-  build_embeddings.py  regenerate data/embeddings.npz
-  engine.py          corpus to chunks to index to cited answer
-  tools.py           search, context expansion, summariser, calculator, stats
-  agent.py           hand-coded loop, rule-based planner, step logging
-  cli.py             python -m src.cli "your question" (add --agent for the loop)
-  evaluate.py        labelled evaluation, metrics and figures
-  web.py             FastAPI web UI and JSON API (uvicorn src.web:app)
-tests/               61 tests, including property tests
-static/              single-page web UI served by src/web.py
-render.yaml          free Render web service blueprint for the live demo
-eval/                labelled questions and measured results (JSON)
-docs/figures/        evaluation charts used in this README
-data/SOURCES.md      corpus sources and licences
-data/embeddings.npz  precomputed MiniLM chunk embeddings
-docs/design.md       architecture and design notes
-.github/workflows/   CI: lint, tests, coverage, security scans
+src/          loader, chunker, text, index, answerability, answer,
+              llm, build_embeddings, engine, tools, agent, cli,
+              evaluate, web
+tests/        61 tests, including property tests
+static/       single-page web UI
+eval/         labelled questions and results (JSON)
+docs/         design.md and figures/
+data/         SOURCES.md and embeddings.npz
+render.yaml   free Render service for the live demo
 ```
 
 ## Licence
